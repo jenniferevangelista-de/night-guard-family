@@ -11,6 +11,10 @@ These are the same crime with different victims: a stranger builds trust, asks f
 | 👵 **Dona Cida, 78** (WhatsApp) | Spots the Pix scam. If she turned on **vovó mode**, the agent **answers the scammer in her place**, playing a slow, sweet grandmother, until he gives up the Pix key, the account holder's name and the bank. Then it writes a **report ready for the bank and the police**. No money ever moves. |
 | 👩 **Jenni, the mom** | Gets short alerts in the family chat, plus the finished report. |
 
+🎥 **[Watch the 2-minute demo](docs/night-guard-family-demo.mp4)**
+
+![The family dashboard at the end of the demo](docs/dashboard.png)
+
 > Everything in this repo, the demo, and the video is fictional: names, numbers, Pix keys.
 
 ## How it fits together

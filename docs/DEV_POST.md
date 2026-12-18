@@ -2,6 +2,7 @@
 title: My grandma's new bodyguard is an OpenClaw agent that answers the scammer for her
 published: false
 tags: devchallenge, openclawchallenge, ai, security
+cover_image: https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/cover.png
 ---
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
@@ -59,13 +60,15 @@ Inside the tool, the family alert, the start of vovó mode, the report and the c
 
 ## Demo
 
-🎥 **Video (mock data, narrated):** VIDEO_LINK
+🎥 **Video (2 min, narrated, mock data):** https://github.com/jenniferevangelista-de/night-guard-family/blob/main/docs/night-guard-family-demo.mp4
+
+![The family dashboard at the end of the demo: Lucas's alerts, Dona Cida's chat with the vovó replies, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/dashboard.png)
 
 What you'll see, all running live on one machine with a 4B model on the CPU:
 
 1. 👦 **Lucas.** A Discord DM from "Alex_17" asks his age and tells him to keep it secret. Night Guard flags it **high** and Mom gets the alert with the quotes. A friend's "bora jogar?" ("wanna play?") stays quiet.
 2. 📱 **Night Guard Ponte on Android.** CI boots an emulator, posts real chat notifications, and checks that each one reaches the Gateway and gets a verdict.
-3. 👵 **Dona Cida.** "Oi mãe, troquei de número…" Night Guard alerts the family, then vovó mode takes over. The grandmother can't find her glasses, asks "which of my grandsons is Marcos Vinicius?", and gets the Pix key, then the holder's name, then the bank.
+3. 👵 **Dona Cida.** "Oi mãe, troquei de número…" Night Guard alerts the family, then vovó mode takes over. The grandmother can't find her glasses, asks "which of my grandsons is Marcos Vinicius?", then "which bank, dear? I want to see if it's the same as mine", and walks away with the Pix key, the holder's name and the bank. The scammer spent about 40 minutes on her.
 4. 📄 **The report:** tactics with exact quotes, Pix key, holder, bank, amount, minutes wasted, plus ready-to-send texts for the bank, the police report and WhatsApp's Report button.
 5. 🦞 **The agent, step by step.** The dashboard's bottom panel reads the Gateway's own transcript store, so every `ng` command the agent ran shows up live.
 
