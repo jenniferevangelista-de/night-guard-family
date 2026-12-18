@@ -28,7 +28,7 @@ LOG = Path(os.environ.get("NG_DEMO_LOG", DATA / "demo_timeline.jsonl"))
 
 def stamp(kind, **kw):
     LOG.parent.mkdir(parents=True, exist_ok=True)
-    row = {"t": time.strftime("%H:%M:%S"), "kind": kind, **kw}
+    row = {"t": time.strftime("%H:%M:%S"), "ts": int(time.time() * 1000), "kind": kind, **kw}
     with LOG.open("a") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"[{row['t']}] {kind}: {json.dumps(kw, ensure_ascii=False)[:160]}", flush=True)

@@ -31,6 +31,8 @@ These are the same crime with different victims: a stranger builds trust, asks f
                  ┌──────────────────────────────────────────────────────────┐
                  │ OpenClaw Gateway (at home)                               │
                  │  agent "main" + skill night-guard  ──exec──►  ng event   │
+                 │  plugin night-guard-gate: exec allowlist + "no event     │
+                 │  ends unchecked" (before_tool_call, before_agent_finalize)│
                  │  model: Qwen3-4B on llama.cpp, local                     │
                  └───────┬──────────────────────────────┬───────────────────┘
                          ▼                              ▼
@@ -49,6 +51,7 @@ Gateway's inbound webhook. Together, the two apps cover every chat app on the ph
 | Folder | What it is |
 |---|---|
 | [`skills/night-guard/`](skills/night-guard/) | The OpenClaw skill: `SKILL.md` plus `ng`, a small Python CLI the agent runs with `exec`. No dependencies beyond Python 3. |
+| [`openclaw/plugin/`](openclaw/plugin/) | **Night Guard Gate**, an OpenClaw plugin that enforces the guardrails with typed hooks (see below). |
 | [`openclaw/workspace/`](openclaw/workspace/) | `AGENTS.md`, `SOUL.md` and `IDENTITY.md` for the Night Guard agent, plus the red lines it never crosses. |
 | [`bridge-android/`](bridge-android/) | **Night Guard Ponte**, the Android notification bridge for Discord, Telegram and Signal. |
 | [`bridge-pc/`](bridge-pc/) | The bridge for the family PC: the screen guard hands each new message to the same webhook. |
@@ -75,6 +78,15 @@ The agent follows `next`. Then the commands below come into play:
 | `ng report --case …` | The scammer gave up, or the evidence is complete. It writes the report: tactics, Pix key, holder name, bank, amount, minutes he wasted, plus ready-to-send text for the bank, the police report (BO) and WhatsApp's Report button. |
 
 ### Guardrails that live in code, not in the prompt
+
+The agent runs on a 4B model on a home CPU. Small models are good at writing a believable grandma, and bad at
+remembering every rule. So every rule that matters is enforced somewhere a model can't skip:
+
+| Guardrail | Where it lives |
+|---|---|
+| `exec` may run **only** `ng …`, with no `;`, `&&`, pipes, redirects, `$( )` or backticks. A stranger's message can't talk the agent into running anything else. | `night-guard-gate` plugin, `before_tool_call` |
+| A family event **can't end unchecked.** If the model answers without running `ng event`, OpenClaw sends it back for another pass with the exact command. If vovó mode is on and the scammer got no reply, it goes back again. | `night-guard-gate` plugin, `after_tool_call` + `before_agent_finalize` |
+| The family is alerted once when a contact turns high risk. Vovó mode starts and the report is written **by the tool itself**, so the model can never "forget" an alert or claim one it didn't send. | `ng event` (`done_by_night_guard`) |
 
 - 🧱 **Rules are the floor.** Fixed patterns catch the classic lines ("troquei de número", "não conta pros seus pais", "me passa o código"). The model can only **add** a tactic, and only with a quote that really appears in the chat. Nothing is invented.
 - 🚫 **Vovó mode cannot pay.** `vovo-reply` rejects any reply with a CPF, a 6-digit code, a password, or a claim that money was sent. It also stops after 12 replies or once the evidence is complete.
@@ -126,10 +138,18 @@ NG_HOOK_TOKEN_FILE=token.txt python3 demo/run_demo.py kids        # Lucas: Disco
 NG_HOOK_TOKEN_FILE=token.txt python3 demo/run_demo.py scam        # Dona Cida: the scammer vs. the vovó
 ```
 
+Install the gate plugin:
+
+```bash
+openclaw plugins install --link ./openclaw/plugin --accept-capabilities
+openclaw plugins enable night-guard-gate
+```
+
 **Tests**
 
 ```bash
 python3 -m unittest discover -s tests              # skill: rules, evidence, guardrails, full flow
+node --test openclaw/plugin/test/gate.test.ts      # plugin: the exec allowlist
 cd bridge-android && ./gradlew testReleaseUnitTest # bridge: notification parsing
 ```
 
@@ -140,7 +160,7 @@ Night Guard didn't start here, and these parts are reused:
 - **Night Guard v2** (my earlier project): the 50 grooming tactics (`kids_signals.py`, `signals_more.py`), copied unchanged, and the PC screen guard that the PC bridge plugs into.
 - **Night Guard Wallet** (my Solana project): the idea of fixed rules as the floor, with the model only adding.
 
-New for this challenge: the OpenClaw skill and agent, the Ponte Android bridge, the PC bridge, the elder-scam detector, evidence extraction, vovó mode and its guardrails, the bank and police report, and the family dashboard.
+New for this challenge: the OpenClaw skill, agent and gate plugin, the Ponte Android bridge, the PC bridge, the elder-scam detector, evidence extraction, vovó mode and its guardrails, the bank and police report, and the family dashboard.
 
 ## License
 

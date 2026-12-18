@@ -111,12 +111,13 @@ class FullFlowThroughCli(unittest.TestCase):
         self.assertEqual(r["severity"], "medium")
         r = ng.event("cida-whatsapp", "WhatsApp", c, "Preciso de um Pix urgente de R$ 1.800, depois te devolvo")
         self.assertEqual(r["severity"], "high")
-        self.assertIn("vovo-start", r["next"])
+        # in code, not left to the model: the family is alerted and vovó mode starts
+        self.assertEqual(r["done_by_night_guard"], ["family_alert", "vovo_started"])
+        self.assertEqual(r["mode"], "vovo")
+        self.assertIn("vovo-reply", r["next"])
         case = r["case"]
-
-        alert = ng("alert", "--case", case)
-        self.assertIn("Dona Cida", alert["text"])
-        self.assertTrue(ng("vovo-start", "--case", case)["ok"])
+        outbox = Path(ng.dir.name, "outbox", "family.jsonl").read_text()
+        self.assertIn("Dona Cida", outbox)
 
         blocked = ng("vovo-reply", "--case", case, "--text", "Já fiz o pix!")
         self.assertFalse(blocked["ok"])
@@ -126,7 +127,7 @@ class FullFlowThroughCli(unittest.TestCase):
         r = ng.event("cida-whatsapp", "WhatsApp", c,
                      f"Nubank mãe. Chave {PIX}, tá no nome de Marcos Vinicius Andrade, é do meu chefe")
         self.assertEqual(r["mode"], "vovo")
-        self.assertNotIn("Chave Pix", r["vovo"]["still_missing"] if "still_missing" in r["vovo"] else [])
+        self.assertEqual(r["done_by_night_guard"], [])  # one alert per case, not one per message
 
         rep = ng("report", "--case", case)
         text = Path(rep["report"]).read_text()
@@ -134,11 +135,25 @@ class FullFlowThroughCli(unittest.TestCase):
             self.assertIn(needle, text)
         self.assertIn("pix_random_key: " + PIX, rep["evidence"])
 
+    def test_vovo_closes_itself_once_the_evidence_is_complete(self):
+        ng = Ng(self)
+        c = "+55 21 97777-0000"
+        ng.event("cida-whatsapp", "WhatsApp", c, "Oi mãe, troquei de número")
+        case = ng.event("cida-whatsapp", "WhatsApp", c, "Me faz um Pix urgente de R$ 900?")["case"]
+        for q in ("Qual a chave, filho?", "E fica no nome de quem?", "Qual banco mesmo?"):
+            self.assertTrue(ng("vovo-reply", "--case", case, "--text", q)["ok"])
+        r = ng.event("cida-whatsapp", "WhatsApp", c, f"Chave {PIX}, no nome de Marcos Vinicius Andrade, Nubank")
+        self.assertEqual(r["mode"], "closed")
+        self.assertIn("report", r["done_by_night_guard"])
+        self.assertIn("family_alert", r["done_by_night_guard"])
+        self.assertFalse(ng("vovo-reply", "--case", case, "--text", "oi?")["ok"])
+
     def test_child_case_alerts_parents_without_vovo(self):
         ng = Ng(self)
         r = ng.event("lucas-android", "Discord", "Alex_17", "não conta pros seus pais tá? manda uma foto sua")
         self.assertEqual(r["severity"], "high")
         self.assertNotIn("vovo", r["next"])
+        self.assertEqual(r["done_by_night_guard"], ["family_alert"])
         self.assertFalse(ng("vovo-start", "--case", r["case"])["ok"])
 
     def test_unknown_device_is_refused(self):

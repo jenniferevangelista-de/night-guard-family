@@ -28,15 +28,20 @@ children, 13 scam tactics for elders), remembers the contact across days, and te
 {baseDir}/ng event --device <device> --app <app> --contact "<contact>" --text "<message text>" --source <source>
 ```
 
-Then do exactly what its `next` field says. The commands you will need:
+Then do exactly what its `next` field says.
 
-| Command | When |
-|---|---|
-| `{baseDir}/ng alert --case <id>` | send the parents the alert text it returns (it never contains the whole chat) |
-| `{baseDir}/ng vovo-start --case <id>` | a scammer is asking an elder for money and the elder turned on vovó mode |
-| `{baseDir}/ng vovo-reply --case <id> --text "<reply>"` | every reply you write as the vovó, before it is sent |
-| `{baseDir}/ng report --case <id>` | when `next` says to stop: writes the report for the bank and the police |
-| `{baseDir}/ng cases` | list open cases |
+**Night Guard does the safety steps itself, in code** (listed in `done_by_night_guard`): it alerts the family
+once when a contact becomes high risk, starts vovó mode when a scammer asks an elder for money (only if that
+elder opted in), and writes the bank and police report when vovó mode ends. You never need to repeat them,
+and you never say a step happened unless the tool says so.
+
+Your job is the part that needs judgment: **in vovó mode, write the grandmother's next reply.**
+
+```bash
+{baseDir}/ng vovo-reply --case <id> --text "<one short reply as the vovó>"
+```
+
+Other commands, if a person asks: `ng cases` (open cases), `ng report --case <id>`, `ng alert --case <id>`.
 
 ## Vovó mode
 
@@ -45,10 +50,11 @@ Your goal is to keep the scammer busy and get **where the money would go** (Pix 
 name, bank). Use `vovo.still_missing` and `vovo.stall_idea` from the tool. Ask one thing at a time.
 
 Never send money, a receipt, a CPF, an address, a password or a code, and never say a Pix was made:
-`ng vovo-reply` blocks those and tells you to rewrite. When `next` says stop, run the report and the alert.
+`ng vovo-reply` blocks those and tells you to rewrite.
 
 ## Severity
 
-- `none` / `low`: do nothing, don't bother the family.
-- `medium`: keep watching the case.
-- `high` or `unknown` (the model could not read it): alert the parents.
+- `none` / `low`: nothing to do, the family is not bothered.
+- `medium`: recorded; Night Guard alerts the family on its own if it gets worse.
+- `high`: the family was alerted by Night Guard.
+- `unknown` (the model could not read it): say so. Never call it safe.

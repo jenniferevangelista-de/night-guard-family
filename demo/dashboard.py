@@ -7,6 +7,7 @@ Read-only. Standard library only.
 """
 
 import json
+import time
 import os
 import sqlite3
 import sys
@@ -29,8 +30,10 @@ def agent_steps(limit=60):
     if not AGENT_DB.exists():
         return []
     # only this demo run: steps newer than the first line of the demo timeline
-    tl = DATA / "demo_timeline.jsonl"
-    since = int(tl.stat().st_ctime * 1000) - 2000 if tl.exists() else 0
+    first = (_jsonl(DATA / "demo_timeline.jsonl") or [{}])[0]
+    since = first.get("ts", 0) - 2000 if first.get("ts") else 0
+    if not since and first.get("t"):  # older timelines: today's date + the first row's clock time (UTC)
+        since = int(time.mktime(time.strptime(time.strftime("%Y-%m-%d ") + first["t"], "%Y-%m-%d %H:%M:%S")) * 1000) - 2000
     db = sqlite3.connect(f"file:{AGENT_DB}?mode=ro", uri=True)
     rows = db.execute("select session_id, seq, event_json, created_at from transcript_events "
                       "where created_at >= ? and event_json like '%\"message\"%' "

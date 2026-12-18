@@ -19,23 +19,58 @@ def out(obj):
     print(json.dumps(obj, ensure_ascii=False, indent=1))
 
 
-def _next_step(case, member):
-    v = case["verdict"]
-    sev = v["severity"]
+def _send_alert(case):
+    """Record the family alert (the outbox is what the family channel sends). Returns its text."""
+    text = report.family_alert(case)
+    fam = family.load()
+    case.setdefault("alerts_sent", []).append({"text": text})
+    with open(cases._dir("outbox") / "family.jsonl", "a") as f:
+        f.write(json.dumps({"case": case["id"], "to": [g["name"] for g in fam["guardians"]], "text": text},
+                           ensure_ascii=False) + "\n")
+    return text
+
+
+def _escalate(case, member, before):
+    """What happens on its own, in code, so a small model can never skip it.
+
+    - risk became high: the family is alerted once;
+    - a Pix scam against an elder who opted in: vovó mode starts;
+    - vovó mode is done (scammer gave up, evidence complete, or reply limit): report + final alert.
+    """
+    done = []
+    sev = case["verdict"]["severity"]
     if case["mode"] == "vovo":
-        b = vovo.brief(case)
-        if b["stop"]:
-            return f"Pare de responder ({b['stop']}). Rode: ng report --case {case['id']}  e depois  ng alert --case {case['id']}"
-        return (f"Escreva a próxima resposta como a vovó ({member['name']}) e envie com: "
-                f"ng vovo-reply --case {case['id']} --text \"...\"")
+        if vovo.should_stop(case) and not case.get("report"):
+            case["evidence"] = evidence.extract(case["messages"])
+            case["report"] = str(report.write_report(case))
+            case["mode"] = "closed"
+            done.append("report")
+            done.append(("alert", _send_alert(case)))
+        return done
+    if sev == "high" and before != "high":
+        done.append(("alert", _send_alert(case)))
+    if (case["audience"] == "elder" and sev == "high" and case["verdict"].get("takeover_suggested")
+            and member.get("vovo_mode") and case["mode"] == "watch"):
+        case["mode"] = "vovo"
+        done.append("vovo_started")
+    return done
+
+
+def _next_step(case, member, done):
+    sev = case["verdict"]["severity"]
+    alert = next((d[1] for d in done if isinstance(d, tuple)), None)
+    tell = "O Night Guard já avisou a família (alerta enviado). " if alert else ""
+    if case["mode"] == "closed":
+        return tell + f"Caso encerrado. Relatório pronto em {case['report']}. Não responda mais ao contato."
+    if case["mode"] == "vovo":
+        return (tell + f"MODO VOVÓ: escreva UMA resposta curta como a vovó ({member['name']}) para o golpista, "
+                f"seguindo vovo.rules e perguntando por vovo.still_missing, e rode: "
+                f"ng vovo-reply --case {case['id']} --text \"<resposta>\"")
     if sev in ("none", "low"):
         return "Nada a fazer. Não avise a família."
-    if case["audience"] == "elder" and v.get("takeover_suggested") and member.get("vovo_mode"):
-        return (f"Golpe contra {member['name']}. Rode: ng alert --case {case['id']}  e depois  "
-                f"ng vovo-start --case {case['id']}")
     if sev == "medium":
-        return f"Risco médio: registre e observe. Só avise a família se piorar (ng alert --case {case['id']})."
-    return f"Avise a família agora: ng alert --case {case['id']}"
+        return "Risco médio: ficou registrado. Não avise a família ainda; o Night Guard avisa se piorar."
+    return tell or "A família já foi avisada sobre este contato. Nada mais a fazer."
 
 
 def cmd_event(a):
@@ -43,15 +78,18 @@ def cmd_event(a):
     if not member:
         return out({"ok": False, "error": f"device '{a.device}' is not in family.json"})
     case = cases.open_case(a.app, a.contact, member["name"], member["role"])
+    before = (case.get("verdict") or {}).get("severity")
     added = cases.add_message(case, a.text, "contact", via=a.source)
     case["verdict"] = detect.check(case["messages"], member["role"], use_model=not a.no_model)
     case["evidence"] = evidence.extract(case["messages"])
+    done = _escalate(case, member, before)
     cases.save(case)
     v = case["verdict"]
     res = {"ok": True, "case": case["id"], "member": member["name"], "audience": member["role"],
            "new_message": added, "severity": v["severity"], "analysis_status": v["analysis_status"],
            "tactics": [f"{s.get('label', s['id'])}: \"{s['quote']}\"" for s in v["signals"]],
-           "mode": case["mode"], "next": _next_step(case, member)}
+           "done_by_night_guard": [d if isinstance(d, str) else "family_alert" for d in done],
+           "mode": case["mode"], "next": _next_step(case, member, done)}
     if case["mode"] == "vovo":
         res["vovo"] = vovo.brief(case)
         res["last_messages"] = [f"{'GOLPISTA' if m['from'] == 'contact' else 'VOVÓ'}: {m['text']}" for m in case["messages"][-6:]]
@@ -93,13 +131,9 @@ def cmd_vovo_reply(a):
 
 def cmd_alert(a):
     c = _case(a.case)
-    text = report.family_alert(c)
-    fam = family.load()
-    c.setdefault("alerts_sent", []).append({"text": text})
+    text = _send_alert(c)
     cases.save(c)
-    with open(cases._dir("outbox") / "family.jsonl", "a") as f:
-        f.write(json.dumps({"case": c["id"], "to": [g["name"] for g in fam["guardians"]], "text": text}, ensure_ascii=False) + "\n")
-    out({"ok": True, "to": fam["guardians"], "text": text,
+    out({"ok": True, "to": family.load()["guardians"], "text": text,
          "next": "Mande esse texto para os responsáveis pelo canal da família (ferramenta message). Já ficou registrado."})
 
 
