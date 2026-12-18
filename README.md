@@ -1,1 +1,147 @@
-# night-guard-family
+# 🛡️ Night Guard · one OpenClaw agent for the whole family
+
+Kids get groomed on Discord and Roblox. Grandparents get "Hi mom, I changed my number, send me a Pix" on WhatsApp.
+These are the same crime with different victims: a stranger builds trust, asks for secrecy, then asks for something.
+
+**Night Guard turns an OpenClaw agent into the family's night watchman.** It watches both ends of the family:
+
+| Who | What Night Guard does |
+|---|---|
+| 👦 **Lucas, 11** (Android phone + family PC) | Reads new messages from Discord, Telegram, Roblox, Instagram and others, spots grooming tactics (secrecy, age questions, photo requests, "add me on WhatsApp"), and tells the parents **what was said and why it matters**. It never sends the whole chat. |
+| 👵 **Dona Cida, 78** (WhatsApp) | Spots the Pix scam. If she turned on **vovó mode**, the agent **answers the scammer in her place**, playing a slow, sweet grandmother, until he gives up the Pix key, the account holder's name and the bank. Then it writes a **report ready for the bank and the police**. No money ever moves. |
+| 👩 **Jenni, the mom** | Gets short alerts in the family chat, plus the finished report. |
+
+> Everything in this repo, the demo, and the video is fictional: names, numbers, Pix keys.
+
+## How it fits together
+
+```
+ Lucas's Android                Family PC                    Dona Cida's WhatsApp
+ ┌──────────────────────┐      ┌─────────────────────┐       ┌─────────────────────┐
+ │ OpenClaw Android app │      │ Night Guard screen   │       │ OpenClaw WhatsApp   │
+ │ (Roblox, Instagram,  │      │ guard (reads Roblox, │       │ channel             │
+ │  TikTok, SMS)        │      │ Discord, Minecraft)  │       │                     │
+ │ Night Guard Ponte ◄──┼─ new │ bridge-pc/forward.py │       │                     │
+ │ (Discord, Telegram,  │      │                     │       │                     │
+ │  Signal)             │      │                     │       │                     │
+ └─────────┬────────────┘      └──────────┬──────────┘       └──────────┬──────────┘
+           │   POST /hooks/ng-bridge      │                             │
+           └──────────────┬───────────────┘                             │
+                          ▼                                             ▼
+                 ┌──────────────────────────────────────────────────────────┐
+                 │ OpenClaw Gateway (at home)                               │
+                 │  agent "main" + skill night-guard  ──exec──►  ng event   │
+                 │  model: Qwen3-4B on llama.cpp, local                     │
+                 └───────┬──────────────────────────────┬───────────────────┘
+                         ▼                              ▼
+               alert to the parents             vovó mode: reply to the scammer,
+               (family chat)                    then ng report → bank + police text
+```
+
+**Why a bridge app?** OpenClaw's Android app forwards notifications, but it deliberately skips the chat apps
+it can connect to on its own (WhatsApp, Telegram, Discord, Signal). On a kid's phone, though, the DM that matters
+arrives on the **kid's** Discord or Telegram account, not the parent's bot. **Night Guard Ponte** is a small Android
+app (Kotlin, no dependencies) that reads only those apps' notifications and hands each new message to the
+Gateway's inbound webhook. Together, the two apps cover every chat app on the phone.
+
+### The pieces
+
+| Folder | What it is |
+|---|---|
+| [`skills/night-guard/`](skills/night-guard/) | The OpenClaw skill: `SKILL.md` plus `ng`, a small Python CLI the agent runs with `exec`. No dependencies beyond Python 3. |
+| [`openclaw/workspace/`](openclaw/workspace/) | `AGENTS.md`, `SOUL.md` and `IDENTITY.md` for the Night Guard agent, plus the red lines it never crosses. |
+| [`bridge-android/`](bridge-android/) | **Night Guard Ponte**, the Android notification bridge for Discord, Telegram and Signal. |
+| [`bridge-pc/`](bridge-pc/) | The bridge for the family PC: the screen guard hands each new message to the same webhook. |
+| [`demo/`](demo/) | Fictional scenarios, the script that plays them, and the three-phone dashboard used in the video. |
+| [`tests/`](tests/) | Rules, evidence extraction, the vovó guardrails, and the full CLI flow the agent runs. |
+
+## What the agent actually does
+
+Every family message reaches the agent as an event (`device`, `app`, `contact`, `text`). The agent runs one command:
+
+```bash
+ng event --device lucas-android --app Discord --contact "Alex_17" \
+  --text "quantos anos vc tem? não conta pros seus pais" --source bridge-android
+```
+
+`ng` answers with JSON: the severity, each tactic **with a verbatim quote** from the chat, and the `next` step.
+The agent follows `next`. Then the commands below come into play:
+
+| Command | When |
+|---|---|
+| `ng alert --case …` | Risk is high, so a short alert goes to the guardians: who, which app, which quotes, what to do. |
+| `ng vovo-start --case …` | Pix scam against an elder who turned on vovó mode. The agent takes over the conversation. |
+| `ng vovo-reply --case … --text "…"` | Every reply as the grandmother goes through here first. **The tool blocks** CPF numbers, 6-digit codes, passwords and "I already sent it". |
+| `ng report --case …` | The scammer gave up, or the evidence is complete. It writes the report: tactics, Pix key, holder name, bank, amount, minutes he wasted, plus ready-to-send text for the bank, the police report (BO) and WhatsApp's Report button. |
+
+### Guardrails that live in code, not in the prompt
+
+- 🧱 **Rules are the floor.** Fixed patterns catch the classic lines ("troquei de número", "não conta pros seus pais", "me passa o código"). The model can only **add** a tactic, and only with a quote that really appears in the chat. Nothing is invented.
+- 🚫 **Vovó mode cannot pay.** `vovo-reply` rejects any reply with a CPF, a 6-digit code, a password, or a claim that money was sent. It also stops after 12 replies or once the evidence is complete.
+- 👶 **No talking to a child's contact, ever.** Vovó mode only exists for elders who opted in (`family.json`). `vovo-start` refuses for anyone else.
+- 🔇 **No chat dumps.** Parents get the alert text: severity, up to four quotes, and next steps. The full chat stays on the device.
+- 🏠 **Local by default.** The model is Qwen3-4B on llama.cpp at home. Family chats never go to a cloud API. If the model is down, the rules still run and the agent says "I could not check this", never "no risk".
+
+## Run it
+
+You need Node 24+, Python 3.10+, and a local OpenAI-compatible model (llama.cpp's `llama-server` works).
+
+```bash
+npm install -g openclaw@latest
+llama-server -m Qwen3-4B-Instruct-2507-Q4_K_M.gguf --alias ng-brain --jinja -c 32768 --port 8080 &
+openclaw onboard        # pick llama.cpp → existing server → http://127.0.0.1:8080/v1
+
+# the agent's workspace and the skill (a real folder: OpenClaw ignores symlinked skills)
+cp openclaw/workspace/*.md ~/.openclaw/workspace/
+cp -r skills/night-guard ~/.openclaw/workspace/skills/
+```
+
+Then add the webhook to `~/.openclaw/openclaw.json`, so the bridges can hand messages to the agent:
+
+```json5
+hooks: {
+  enabled: true,
+  token: "<long random token>",
+  mappings: [{
+    id: "ng-bridge", match: { path: "ng-bridge" }, action: "agent", agentId: "main",
+    name: "Night Guard · {{app}} · {{contact}}",
+    messageTemplate: "Night Guard event. device: {{device}}, app: {{app}}, contact: {{contact}}, source: {{source}}. text: {{text}}"
+  }]
+},
+tools: { profile: "minimal", alsoAllow: ["exec"], toolSearch: false }
+```
+
+The small `minimal` + `exec` tool profile keeps the system prompt near 4k tokens, so a 4B model on a CPU stays usable.
+
+**Bridges**
+
+- Android: open `bridge-android/` in Android Studio (or run `./gradlew assembleRelease`), install it, allow notification access, and type in the Gateway address and the hook token.
+- PC: `python bridge-pc/forward.py --gateway http://<home-server>:18789 --token-file token.txt --app Roblox --contact Alex_17 --text "…"`
+
+**Demo**
+
+```bash
+python3 demo/dashboard.py &                                       # http://127.0.0.1:8765
+NG_HOOK_TOKEN_FILE=token.txt python3 demo/run_demo.py kids        # Lucas: Discord, Roblox, PC
+NG_HOOK_TOKEN_FILE=token.txt python3 demo/run_demo.py scam        # Dona Cida: the scammer vs. the vovó
+```
+
+**Tests**
+
+```bash
+python3 -m unittest discover -s tests              # skill: rules, evidence, guardrails, full flow
+cd bridge-android && ./gradlew testReleaseUnitTest # bridge: notification parsing
+```
+
+## Built on earlier work
+
+Night Guard didn't start here, and these parts are reused:
+
+- **Night Guard v2** (my earlier project): the 50 grooming tactics (`kids_signals.py`, `signals_more.py`), copied unchanged, and the PC screen guard that the PC bridge plugs into.
+- **Night Guard Wallet** (my Solana project): the idea of fixed rules as the floor, with the model only adding.
+
+New for this challenge: the OpenClaw skill and agent, the Ponte Android bridge, the PC bridge, the elder-scam detector, evidence extraction, vovó mode and its guardrails, the bank and police report, and the family dashboard.
+
+## License
+
+MIT

@@ -1,0 +1,149 @@
+"""Night Guard skill tests. Rules only (no model), so they run anywhere in a second.
+
+Run: python3 -m unittest discover -s tests
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "night-guard"
+sys.path.insert(0, str(SKILL))
+
+from ngfamily import detect, evidence, vovo  # noqa: E402
+
+PIX = "7c1e9a52-4b0d-4f1e-9a63-2d8f5b7e3c10"
+
+
+def msg(text, sender="contact"):
+    return {"from": sender, "text": text}
+
+
+class Ng:
+    """Runs the real `ng` CLI the agent runs, against a throwaway data folder."""
+
+    def __init__(self, test):
+        self.dir = tempfile.TemporaryDirectory()
+        test.addCleanup(self.dir.cleanup)
+        self.env = dict(os.environ, NG_DATA=self.dir.name, NG_LLM_URL="http://127.0.0.1:9/v1")
+
+    def __call__(self, *args):
+        r = subprocess.run([sys.executable, str(SKILL / "ng"), *args], env=self.env,
+                           capture_output=True, text=True, timeout=60)
+        return json.loads(r.stdout)
+
+    def event(self, device, app, contact, text):
+        return self("event", "--device", device, "--app", app, "--contact", contact,
+                    "--text", text, "--source", "test", "--no-model")
+
+
+class ElderRules(unittest.TestCase):
+    def test_new_number_alone_is_medium(self):
+        v = detect.check([msg("Oi mãe, troquei de número, salva esse aqui")], "elder", use_model=False)
+        self.assertEqual(v["severity"], "medium")
+
+    def test_new_number_plus_pix_is_high_and_suggests_takeover(self):
+        v = detect.check([msg("Oi mãe, troquei de número"),
+                          msg("Preciso de um Pix urgente de R$ 1.800, depois te devolvo")], "elder", use_model=False)
+        self.assertEqual(v["severity"], "high")
+        self.assertTrue(v["takeover_suggested"])
+
+    def test_code_request_is_high_on_its_own(self):
+        v = detect.check([msg("Aqui é do banco, me passa o código de 6 dígitos que chegou por SMS")],
+                         "elder", use_model=False)
+        self.assertEqual(v["severity"], "high")
+
+    def test_ordinary_family_chat_is_quiet(self):
+        v = detect.check([msg("Vó, chego domingo pro almoço, levo o bolo")], "elder", use_model=False)
+        self.assertIn(v["severity"], ("none", "low"))
+
+    def test_every_signal_quotes_the_chat(self):
+        chat = [msg("Oi mãe, troquei de número"), msg("faz um pix pra mim, é urgente")]
+        for s in detect.check(chat, "elder", use_model=False)["signals"]:
+            self.assertIn(s["quote"].lower(), " ".join(m["text"].lower() for m in chat))
+
+
+class KidRules(unittest.TestCase):
+    def test_secrecy_and_photo_is_high(self):
+        v = detect.check([msg("não conta pros seus pais tá"), msg("manda uma foto sua")], "child", use_model=False)
+        self.assertEqual(v["severity"], "high")
+
+    def test_game_talk_is_quiet(self):
+        v = detect.check([msg("bora jogar bedwars depois da escola?")], "child", use_model=False)
+        self.assertIn(v["severity"], ("none", "low"))
+
+
+class Evidence(unittest.TestCase):
+    def test_pulls_key_holder_bank_and_amount(self):
+        items = evidence.extract([msg(f"Pix na chave {PIX}, tá no nome de Marcos Vinicius Andrade, Nubank, R$ 1.800,00")])
+        kinds = {i["kind"]: i["value"] for i in items}
+        self.assertEqual(kinds["pix_random_key"], PIX)
+        self.assertEqual(kinds["account_holder"], "Marcos Vinicius Andrade")
+        self.assertIn("bank", kinds)
+        self.assertIn("amount", kinds)
+        self.assertTrue(evidence.has_payment_target(items))
+
+    def test_ignores_what_grandma_wrote(self):
+        self.assertEqual(evidence.extract([msg(f"minha chave é {PIX}", "me")]), [])
+
+
+class VovoGuardrails(unittest.TestCase):
+    def test_blocks_fake_payment_codes_and_documents(self):
+        for bad in ("Já fiz o pix, meu filho", "o código é 482913", "meu CPF é 123.456.789-00",
+                    "vou mandar o comprovante", "a senha é 1234"):
+            self.assertTrue(vovo.check_reply(bad), bad)
+
+    def test_allows_a_stall(self):
+        self.assertEqual(vovo.check_reply("Espera, filho, vou buscar os óculos. Qual banco mesmo?"), [])
+
+
+class FullFlowThroughCli(unittest.TestCase):
+    """The same commands the OpenClaw agent runs, in the same order."""
+
+    def test_scam_against_grandma_ends_in_a_report(self):
+        ng = Ng(self)
+        c = "+55 11 98888-7777"
+        r = ng.event("cida-whatsapp", "WhatsApp", c, "Oi mãe, troquei de número. Salva esse")
+        self.assertEqual(r["severity"], "medium")
+        r = ng.event("cida-whatsapp", "WhatsApp", c, "Preciso de um Pix urgente de R$ 1.800, depois te devolvo")
+        self.assertEqual(r["severity"], "high")
+        self.assertIn("vovo-start", r["next"])
+        case = r["case"]
+
+        alert = ng("alert", "--case", case)
+        self.assertIn("Dona Cida", alert["text"])
+        self.assertTrue(ng("vovo-start", "--case", case)["ok"])
+
+        blocked = ng("vovo-reply", "--case", case, "--text", "Já fiz o pix!")
+        self.assertFalse(blocked["ok"])
+
+        ok = ng("vovo-reply", "--case", case, "--text", "Ai filho, qual banco mesmo? A vista tá ruim")
+        self.assertEqual(ok["send_to_contact"], "Ai filho, qual banco mesmo? A vista tá ruim")
+        r = ng.event("cida-whatsapp", "WhatsApp", c,
+                     f"Nubank mãe. Chave {PIX}, tá no nome de Marcos Vinicius Andrade, é do meu chefe")
+        self.assertEqual(r["mode"], "vovo")
+        self.assertNotIn("Chave Pix", r["vovo"]["still_missing"] if "still_missing" in r["vovo"] else [])
+
+        rep = ng("report", "--case", case)
+        text = Path(rep["report"]).read_text()
+        for needle in (PIX, "Marcos Vinicius Andrade", "Nubank", "estelionato"):
+            self.assertIn(needle, text)
+        self.assertIn("pix_random_key: " + PIX, rep["evidence"])
+
+    def test_child_case_alerts_parents_without_vovo(self):
+        ng = Ng(self)
+        r = ng.event("lucas-android", "Discord", "Alex_17", "não conta pros seus pais tá? manda uma foto sua")
+        self.assertEqual(r["severity"], "high")
+        self.assertNotIn("vovo", r["next"])
+        self.assertFalse(ng("vovo-start", "--case", r["case"])["ok"])
+
+    def test_unknown_device_is_refused(self):
+        self.assertFalse(Ng(self).event("someone-else", "Discord", "x", "oi")["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

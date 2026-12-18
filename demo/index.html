@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Guard · a família inteira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dusk: #EDEAF6;      /* page: evening sky, not cream */
+    --ink: #1A1F3D;       /* text and phone bodies */
+    --lamp: #E39A2D;      /* the night watchman's lantern: the one accent */
+    --alarm: #C8413B;     /* high risk */
+    --calm: #2E7D6B;      /* nothing to do */
+    --glass: #FFFFFF;
+    --mist: #D9D4EC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--dusk); color: var(--ink); font: 17px/1.45 "Atkinson Hyperlegible", system-ui, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 20px; padding: 26px 40px 6px; }
+  h1 { font: 800 34px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; margin: 0; }
+  header p { margin: 0; color: #4A4F6E; max-width: 62ch; }
+  .stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; padding: 18px 40px 10px; align-items: start; }
+  .who { font: 600 20px/1.2 "Bricolage Grotesque", sans-serif; margin: 0 0 4px 6px; }
+  .who small { display: block; font: 400 14px "Atkinson Hyperlegible"; color: #5A5F7E; margin-top: 2px; }
+  .phone { background: var(--ink); border-radius: 34px; padding: 12px; height: 560px; box-shadow: 0 18px 40px -22px #1A1F3D88; }
+  .screen { background: var(--glass); border-radius: 24px; height: 100%; overflow: hidden; display: flex; flex-direction: column; }
+  .bar { padding: 12px 18px; font-weight: 700; border-bottom: 1px solid var(--mist); display: flex; justify-content: space-between; align-items: center; }
+  .bar .chip { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--mist); }
+  .feed { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+  .empty { color: #8A8EA8; text-align: center; margin: auto; padding: 0 24px; }
+
+  /* Lucas: notifications */
+  .note { border: 1px solid var(--mist); border-radius: 16px; padding: 10px 12px; }
+  .note .top { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #5A5F7E; }
+  .app { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .note b { color: var(--ink); }
+  .note .msg { margin: 6px 0 8px; }
+  .verdict { font-size: 14px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px; }
+  .v-high { background: #F7DEDC; color: var(--alarm); }
+  .v-medium { background: #FBEBD3; color: #9A5A07; }
+  .v-none, .v-low { background: #DDEFEA; color: var(--calm); }
+  .v-wait { background: var(--mist); color: #5A5F7E; }
+  .src { font-size: 12px; color: #6A6F8E; margin-left: auto; }
+
+  /* WhatsApp-like chats */
+  .chat { background: #F4F2FA; }
+  .bubble { max-width: 82%; padding: 8px 12px; border-radius: 16px; box-shadow: 0 1px 0 #00000010; }
+  .in { background: #fff; align-self: flex-start; border-top-left-radius: 4px; }
+  .out { background: #E4F3DE; align-self: flex-end; border-top-right-radius: 4px; }
+  .out .by { display: block; font-size: 12px; font-weight: 700; color: var(--calm); margin-top: 4px; }
+  .bubble time { display: block; font-size: 11px; color: #8A8EA8; text-align: right; }
+  .banner { margin: 10px 12px 0; padding: 8px 12px; border-radius: 12px; background: #FBEBD3; color: #7A4A06; font-size: 14px; font-weight: 700; display: none; }
+  .banner.on { display: block; }
+  .alert { background: #fff; border-left: 5px solid var(--alarm); border-radius: 12px; padding: 10px 12px; white-space: pre-line; align-self: stretch; }
+  .alert.fresh { animation: lamp 2.4s ease-out 1; }
+  @keyframes lamp { 0% { box-shadow: 0 0 0 0 #E39A2DCC; } 40% { box-shadow: 0 0 0 14px #E39A2D33; } 100% { box-shadow: 0 0 0 0 #E39A2D00; } }
+  .report { background: #fff; border: 2px solid var(--lamp); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+  .report h3 { margin: 0 0 6px; font: 700 15px "Bricolage Grotesque"; }
+  .report code { font: 600 13px "JetBrains Mono", monospace; background: #F4F2FA; padding: 1px 5px; border-radius: 6px; word-break: break-all; }
+
+  /* OpenClaw backstage */
+  .backstage { margin: 18px 40px 30px; background: #fff; border-radius: 20px; padding: 14px 18px; }
+  .backstage h2 { font: 600 18px "Bricolage Grotesque"; margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  .backstage h2 span { font: 400 14px "Atkinson Hyperlegible"; color: #5A5F7E; }
+  #steps { font: 13px/1.5 "JetBrains Mono", monospace; max-height: 180px; overflow-y: auto; }
+  .step { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 2px 0; }
+  .step .k { color: #8A8EA8; }
+  .step.exec .t { color: var(--ink); font-weight: 600; }
+  .step.result .t { color: var(--calm); }
+  .step.say .t { color: #5A5F7E; font-family: "Atkinson Hyperlegible", sans-serif; }
+  @media (prefers-reduced-motion: reduce) { .alert.fresh { animation: none; } .feed { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Night Guard</h1>
+  <p>Um agente OpenClaw na casa da família, de olho nas duas pontas: as crianças e os avós. Tudo aqui é fictício.</p>
+</header>
+
+<main class="stage">
+  <section>
+    <p class="who">Lucas, 11 anos<small>celular Android e PC da família</small></p>
+    <div class="phone"><div class="screen">
+      <div class="bar">Notificações <span class="chip" id="lucasCount">0</span></div>
+      <div class="feed" id="lucas"><p class="empty">As mensagens que chegam para o Lucas aparecem aqui.</p></div>
+    </div></div>
+  </section>
+
+  <section>
+    <p class="who">Dona Cida, 78 anos<small>WhatsApp dela</small></p>
+    <div class="phone"><div class="screen chat">
+      <div class="bar"><span id="cidaContact">WhatsApp</span> <span class="chip" id="cidaMode">observando</span></div>
+      <div class="banner" id="cidaBanner">Modo vovó: a Dona Cida não precisa responder. O Night Guard está conversando no lugar dela.</div>
+      <div class="feed" id="cida"><p class="empty">A conversa do golpista aparece aqui.</p></div>
+    </div></div>
+  </section>
+
+  <section>
+    <p class="who">Jenni, a mãe<small>recebe os alertas no celular</small></p>
+    <div class="phone"><div class="screen chat">
+      <div class="bar">Night Guard 🛡️ <span class="chip" id="alertCount">0 alertas</span></div>
+      <div class="feed" id="mom"><p class="empty">Os alertas do Night Guard chegam aqui. Nunca a conversa inteira.</p></div>
+    </div></div>
+  </section>
+</main>
+
+<section class="backstage">
+  <h2>Bastidores do OpenClaw <span>o que o agente executou, lido do histórico do próprio Gateway</span></h2>
+  <div id="steps"></div>
+</section>
+
+<script>
+const COLORS = { Discord: "#5865F2", Roblox: "#1A1F3D", WhatsApp: "#2E7D6B", Telegram: "#2AABEE", Instagram: "#C13584", Signal: "#3A76F0" };
+const SRC = { "bridge-android": "via Ponte Night Guard", "android-notifications": "via app OpenClaw (Android)", "pc-screen": "via vigia de tela do PC", "whatsapp": "via canal WhatsApp" };
+const SEV = { high: "Risco alto", medium: "Risco médio", low: "Tudo certo", none: "Tudo certo", unknown: "Não deu para checar" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let seenAlerts = 0, lastSig = "";
+
+function lucas(st) {
+  const ins = st.timeline.filter(t => t.kind === "message_in" && t.device && t.device.startsWith("lucas"));
+  document.getElementById("lucasCount").textContent = ins.length;
+  if (!ins.length) return;
+  document.getElementById("lucas").innerHTML = ins.map(t => {
+    const c = st.cases.find(c => c.app === t.app && c.contact === t.contact);
+    const has = c && c.messages.some(m => m.text === t.text) && c.verdict;
+    const sev = has ? c.verdict.severity : "wait";
+    const label = has ? SEV[sev] : "checando…";
+    const tactic = has && c.verdict.signals.length ? ` · ${esc(c.verdict.signals[0].label)}` : "";
+    return `<div class="note"><div class="top"><span class="app" style="background:${COLORS[t.app] || "#555"}">${esc(t.app[0])}</span>
+      <b>${esc(t.contact)}</b> · ${esc(t.app)}<span class="src">${esc(SRC[t.source] || "")}</span></div>
+      <div class="msg">${esc(t.text)}</div><span class="verdict v-${sev}">${label}${tactic}</span></div>`;
+  }).join("");
+}
+
+function cida(st) {
+  const c = st.cases.find(c => c.audience === "elder");
+  if (!c) return;
+  document.getElementById("cidaContact").textContent = c.contact;
+  const vovo = c.mode === "vovo";
+  document.getElementById("cidaMode").textContent = vovo ? "modo vovó" : (c.verdict && c.verdict.severity === "high" ? "golpe detectado" : "observando");
+  document.getElementById("cidaBanner").classList.toggle("on", vovo);
+  const feed = document.getElementById("cida");
+  feed.innerHTML = c.messages.map(m => m.from === "contact"
+    ? `<div class="bubble in">${esc(m.text)}<time>${esc(m.at)}</time></div>`
+    : `<div class="bubble out">${esc(m.text)}<span class="by">🛡️ respondido pelo Night Guard</span><time>${esc(m.at)}</time></div>`).join("");
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function mom(st) {
+  const feed = document.getElementById("mom");
+  document.getElementById("alertCount").textContent = `${st.alerts.length} alerta${st.alerts.length === 1 ? "" : "s"}`;
+  if (!st.alerts.length && !st.report) return;
+  let html = st.alerts.map((a, i) => `<div class="alert${i >= seenAlerts ? " fresh" : ""}">${esc(a.text)}</div>`).join("");
+  if (st.report) {
+    const md = st.report.markdown;
+    const keys = [...md.matchAll(/\| (Chave Pix[^|]*|Nome do titular[^|]*|Banco citado|Valor pedido) \| `([^`]+)`/g)];
+    const mins = (md.match(/gastou com o Night Guard: ~(\d+) min/) || [])[1];
+    html += `<div class="report"><h3>📄 Relatório pronto para o banco e a polícia</h3>
+      ${keys.map(k => `<div>${esc(k[1].trim())}: <code>${esc(k[2])}</code></div>`).join("")}
+      <div style="margin-top:6px">Dinheiro enviado: <b>nenhum</b>${mins ? ` · golpista ocupado por ~${mins} min` : ""}</div></div>`;
+  }
+  feed.innerHTML = html;
+  seenAlerts = st.alerts.length;
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function backstage(st) {
+  const el = document.getElementById("steps");
+  el.innerHTML = st.agent.map(s => `<div class="step ${s.kind}"><span class="k">${s.kind === "exec" ? "$ exec" : s.kind === "result" ? "→ next" : "agente"}</span><span class="t">${esc(s.text)}</span></div>`).join("");
+  el.scrollTop = el.scrollHeight;
+}
+
+async function tick() {
+  try {
+    const st = await (await fetch("/api/state", { cache: "no-store" })).json();
+    const sig = JSON.stringify([st.timeline.length, st.alerts.length, st.agent.length, st.cases.map(c => [c.messages.length, c.mode, c.verdict && c.verdict.severity]), !!st.report]);
+    if (sig !== lastSig) { lastSig = sig; lucas(st); cida(st); mom(st); backstage(st); }
+  } catch (e) { /* the server restarts during the demo; try again */ }
+}
+setInterval(tick, 1200); tick();
+</script>
+</body>
+</html>

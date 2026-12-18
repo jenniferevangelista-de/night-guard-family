@@ -1,0 +1,14 @@
+# builds
+bridge-android/app/build/
+bridge-android/.gradle/
+bridge-android/build/
+bridge-android/local.properties
+*.apk
+# python
+__pycache__/
+*.pyc
+.venv/
+# runtime data (cases, reports, tokens) never goes to git
+night-guard-data/
+*.token
+hooktoken
