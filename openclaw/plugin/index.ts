@@ -38,7 +38,8 @@ function eventFrom(messages: unknown[] | undefined) {
     const body = typeof msg.content === "string" ? msg.content
       : Array.isArray(msg.content) ? msg.content.map((p: any) => p?.text ?? "").join("\n") : "";
     const hit = body.match(EVENT);
-    if (hit) return { device: hit[1], app: hit[2], contact: hit[3], source: hit[4], text: hit[5].trim() };
+    // OpenClaw wraps webhook text in untrusted-content markers and adds run notes after them: keep only the message
+    if (hit) return { device: hit[1], app: hit[2], contact: hit[3], source: hit[4], text: hit[5].split(/\n?<<<END_EXTERNAL_UNTRUSTED_CONTENT/)[0].trim() };
   }
   return null;
 }

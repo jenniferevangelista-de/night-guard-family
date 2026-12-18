@@ -10,6 +10,7 @@
 
 import argparse
 import json
+import re
 import sys
 
 from . import cases, detect, evidence, family, report, vovo
@@ -73,13 +74,18 @@ def _next_step(case, member, done):
     return tell or "A família já foi avisada sobre este contato. Nada mais a fazer."
 
 
+def _clean(text):
+    """Keep only the message: models sometimes copy OpenClaw's untrusted-content marker and run notes too."""
+    return re.split(r"\n?<<<\s*(?:END_)?EXTERNAL_UNTRUSTED_CONTENT", text or "")[0].strip()
+
+
 def cmd_event(a):
     member = family.member_for(device=a.device, name=a.member)
     if not member:
         return out({"ok": False, "error": f"device '{a.device}' is not in family.json"})
     case = cases.open_case(a.app, a.contact, member["name"], member["role"])
     before = (case.get("verdict") or {}).get("severity")
-    added = cases.add_message(case, a.text, "contact", via=a.source)
+    added = cases.add_message(case, _clean(a.text), "contact", via=a.source)
     case["verdict"] = detect.check(case["messages"], member["role"], use_model=not a.no_model)
     case["evidence"] = evidence.extract(case["messages"])
     done = _escalate(case, member, before)
