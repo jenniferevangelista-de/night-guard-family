@@ -130,7 +130,7 @@ class FullFlowThroughCli(unittest.TestCase):
         self.assertFalse(blocked["ok"])
 
         ok = ng("vovo-reply", "--case", case, "--text", "Ai filho, qual banco mesmo? A vista tá ruim")
-        self.assertEqual(ok["send_to_contact"], "Ai filho, qual banco mesmo? A vista tá ruim")
+        self.assertEqual(ok["sent_to_contact"], "Ai filho, qual banco mesmo? A vista tá ruim")
         r = ng.event("cida-whatsapp", "WhatsApp", c,
                      f"Nubank mãe. Chave {PIX}, tá no nome de Marcos Vinicius Andrade, é do meu chefe")
         self.assertEqual(r["mode"], "vovo")
@@ -175,6 +175,33 @@ class FullFlowThroughCli(unittest.TestCase):
         with mock.patch.object(detect.llm, "ask_json", return_value=fake):
             v = detect.check_elder([msg(f"a chave é essa mãe: {PIX}"), msg("corre")])
         self.assertEqual({s["id"] for s in v["signals"]}, {"urgency"})
+
+    def test_replies_and_alerts_go_out_through_openclaw(self):
+        ng = Ng(self)
+        log = Path(ng.dir.name) / "sent.log"
+        fake = Path(ng.dir.name) / "openclaw"
+        fake.write_text(f"#!/bin/sh\nprintf '%s|' \"$@\" >> {log}\necho >> {log}\necho '{{\"ok\": true}}'\n")
+        fake.chmod(0o755)
+        ng.env.update(NG_DELIVER="openclaw", NG_OPENCLAW=str(fake))
+        c = "+55 21 97777-0002"
+        ng.event("cida-whatsapp", "WhatsApp", c, "Oi mãe, troquei de número")
+        case = ng.event("cida-whatsapp", "WhatsApp", c, "Me faz um Pix urgente de R$ 900?")["case"]
+        r = ng("vovo-reply", "--case", case, "--text", "Qual a chave, filho?")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["delivery"], "openclaw")
+        calls = log.read_text().splitlines()
+        self.assertIn("message|send|--channel|whatsapp|--target|+5521977770002|-m|Qual a chave, filho?|--json|", calls)
+        self.assertTrue(any("--target|+5511900000001|" in line for line in calls))  # the family alert
+
+    def test_a_failed_send_is_reported(self):
+        ng = Ng(self)
+        ng.env.update(NG_DELIVER="openclaw", NG_OPENCLAW="/bin/false")
+        c = "+55 21 97777-0003"
+        ng.event("cida-whatsapp", "WhatsApp", c, "Oi mãe, troquei de número")
+        case = ng.event("cida-whatsapp", "WhatsApp", c, "Me faz um Pix urgente de R$ 900?")["case"]
+        r = ng("vovo-reply", "--case", case, "--text", "Qual a chave, filho?")
+        self.assertFalse(r["ok"])
+        self.assertIn("falhou", r["next"])
 
     def test_saying_esqueceu_is_not_giving_up(self):
         case = {"messages": [{"from": "contact", "text": "sou eu mãe, o Rafa! esqueceu de mim kkk"}], "evidence": []}

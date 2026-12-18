@@ -89,7 +89,7 @@ export default definePluginEntry({
         r.caseId = j.case ?? r.caseId;
         r.draft = j.draft_reply ?? r.draft;
       }
-      if (/\bng\s+vovo-reply\b/.test(cmd) && (j?.send_to_contact || /send_to_contact/.test(out))) r.replied = true;
+      if (/\bng\s+vovo-reply\b/.test(cmd) && (j?.sent_to_contact || /sent_to_contact/.test(out))) r.replied = true;
     });
 
     api.on("before_agent_finalize", (event, ctx) => {

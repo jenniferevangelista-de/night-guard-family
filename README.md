@@ -129,6 +129,11 @@ tools: { profile: "minimal", alsoAllow: ["exec"], toolSearch: false }
 
 The small `minimal` + `exec` tool profile keeps the system prompt near 4k tokens, so a 4B model on a CPU stays usable.
 
+**Sending for real.** Pair the family's WhatsApp (or Telegram, Signal, SMS) in OpenClaw and start the Gateway with
+`NG_DELIVER=openclaw`. Then `ng` hands every vovó reply to the scammer, and every alert to the guardians in
+`family.json`, to `openclaw message send`. A send that fails is reported back to the agent, never hidden. Without
+it, messages stay in the local outbox, which is how the demo and the tests run.
+
 **Bridges**
 
 - Android: open `bridge-android/` in Android Studio (or run `./gradlew assembleRelease`), install it, allow notification access, and type in the Gateway address and the hook token.

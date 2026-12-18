@@ -13,7 +13,7 @@ import json
 import re
 import sys
 
-from . import cases, detect, evidence, family, report, vovo
+from . import cases, deliver, detect, evidence, family, report, vovo
 
 
 def out(obj):
@@ -24,7 +24,8 @@ def _send_alert(case):
     """Record the family alert (the outbox is what the family channel sends). Returns its text."""
     text = report.family_alert(case)
     fam = family.load()
-    case.setdefault("alerts_sent", []).append({"text": text})
+    sent = [{"to": g.get("name"), **deliver.send(g.get("channel"), g.get("to"), text)} for g in fam["guardians"]]
+    case.setdefault("alerts_sent", []).append({"text": text, "delivery": sent})
     with open(cases._dir("outbox") / "family.jsonl", "a") as f:
         f.write(json.dumps({"case": case["id"], "to": [g["name"] for g in fam["guardians"]], "text": text},
                            ensure_ascii=False) + "\n")
@@ -134,10 +135,15 @@ def cmd_vovo_reply(a):
     problems = vovo.check_reply(a.text)
     if problems:
         return out({"ok": False, "blocked": problems, "next": "Reescreva a resposta sem isso e envie de novo."})
+    sent = deliver.send(deliver.channel_for(c.get("app")), c.get("contact"), a.text)
     cases.add_message(c, a.text, "vovo")
+    c["messages"][-1]["delivery"] = sent
     cases.save(c)
-    out({"ok": True, "send_to_contact": a.text, "case": c["id"], "vovo": vovo.brief(c),
-         "next": "Envie esse texto ao contato e espere a próxima mensagem dele."})
+    if not sent["ok"]:
+        return out({"ok": False, "case": c["id"], "delivery": sent,
+                    "next": "A resposta não chegou ao contato. Avise a família que o envio falhou."})
+    out({"ok": True, "sent_to_contact": a.text, "delivery": sent["via"], "case": c["id"], "vovo": vovo.brief(c),
+         "next": "Resposta enviada. Espere a próxima mensagem do contato."})
 
 
 def cmd_alert(a):

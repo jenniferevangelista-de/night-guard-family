@@ -54,6 +54,8 @@ The scammer wastes his evening on a grandma who doesn't exist, and the family en
 | `before_agent_finalize` | A family event **can't end unchecked.** If the model answers without running `ng event`, OpenClaw sends it back for another pass with the exact command. |
 | `agent_end` | If vovó mode is on and the run ended without a reply, the plugin sends the reply `ng` already drafted and checked, so the scammer is never left waiting. |
 
+Replies and alerts leave through OpenClaw itself: with `NG_DELIVER=openclaw`, `ng` hands each vovó reply to the scammer, and each alert to the guardians, to `openclaw message send` on the paired channel. A send that fails comes back to the agent as a failure.
+
 Inside the tool, the family alert, the start of vovó mode, the report and the closing alert happen **in code**. The model can't forget an alert or claim one it never sent. `ng vovo-reply` rejects any reply containing a CPF number, a 6-digit code, a password, a receipt or "I already sent it". Vovó mode cannot pay, and it only exists for elders who opted in. It never talks to a child's contacts.
 
 **Try it:** the repo has the skill, the plugin, both bridges, a fictional demo and a three-phone dashboard. With Node 24, Python 3 and any OpenAI-compatible local model, it's about ten commands (see **Setup**).
@@ -72,7 +74,7 @@ What you'll see, all running live on one machine with a 4B model on the CPU:
 4. 📄 **The report:** tactics with exact quotes, Pix key, holder, bank, amount, minutes wasted, plus ready-to-send texts for the bank, the police report and WhatsApp's Report button.
 5. 🦞 **The agent, step by step.** The dashboard's bottom panel reads the Gateway's own transcript store, so every `ng` command the agent ran shows up live.
 
-Everything in the video is fictional: names, numbers and the Pix key.
+Everything in the video is fictional: names, numbers and the Pix key. So that no real number is ever messaged, the demo runs with delivery off: the scammer's lines come from a script, and the replies and alerts land in the local outbox that the dashboard reads. The send path through `openclaw message send` is covered by tests.
 
 ## Track
 
@@ -94,7 +96,7 @@ openclaw plugins enable night-guard-gate
 
 Then add the `ng-bridge` hook mapping from the README to `~/.openclaw/openclaw.json`, install the Ponte APK (`bridge-android/`, `./gradlew assembleRelease`) and type in the Gateway address and token. To see it without any phones: `python3 demo/dashboard.py` and `python3 demo/run_demo.py scam`.
 
-**Tests:** 20 Python tests for the skill (rules, evidence, vovó guardrails, the full CLI flow), Node tests for the plugin's allowlist, and an Android emulator test in CI for the bridge.
+**Tests:** 22 Python tests for the skill (rules, evidence, vovó guardrails, delivery, the full CLI flow), Node tests for the plugin's allowlist, and an Android emulator test in CI for the bridge.
 
 **Disclosures**
 
