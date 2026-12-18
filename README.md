@@ -85,7 +85,7 @@ remembering every rule. So every rule that matters is enforced somewhere a model
 | Guardrail | Where it lives |
 |---|---|
 | `exec` may run **only** `ng …`, with no `;`, `&&`, pipes, redirects, `$( )` or backticks. A stranger's message can't talk the agent into running anything else. | `night-guard-gate` plugin, `before_tool_call` |
-| A family event **can't end unchecked.** If the model answers without running `ng event`, OpenClaw sends it back for another pass with the exact command. If vovó mode is on and the scammer got no reply, it goes back again. | `night-guard-gate` plugin, `after_tool_call` + `before_agent_finalize` |
+| A family event **can't end unchecked.** If the model answers without running `ng event`, OpenClaw sends it back for another pass with the exact command. If vovó mode is on and the run ends without a reply, the plugin sends the reply that `ng` already drafted and checked, so the scammer is never left waiting. | `night-guard-gate` plugin, `after_tool_call` + `before_agent_finalize` + `agent_end` |
 | The family is alerted once when a contact turns high risk. Vovó mode starts and the report is written **by the tool itself**, so the model can never "forget" an alert or claim one it didn't send. | `ng event` (`done_by_night_guard`) |
 
 - 🧱 **Rules are the floor.** Fixed patterns catch the classic lines ("troquei de número", "não conta pros seus pais", "me passa o código"). The model can only **add** a tactic, and only with a quote that really appears in the chat. Nothing is invented.
@@ -152,6 +152,8 @@ python3 -m unittest discover -s tests              # skill: rules, evidence, gua
 node --test openclaw/plugin/test/gate.test.ts      # plugin: the exec allowlist
 cd bridge-android && ./gradlew testReleaseUnitTest # bridge: notification parsing
 ```
+
+CI runs all three on every push, then boots an Android emulator, installs Night Guard Ponte, posts real chat notifications and checks that each one reaches the webhook and gets a verdict ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ## Built on earlier work
 
