@@ -41,7 +41,9 @@ def _escalate(case, member, before):
     done = []
     sev = case["verdict"]["severity"]
     if case["mode"] == "vovo":
-        if vovo.should_stop(case) and not case.get("report"):
+        why = vovo.should_stop(case)
+        if why and not case.get("report"):
+            case["closed_reason"] = why
             case["evidence"] = evidence.extract(case["messages"])
             case["report"] = str(report.write_report(case))
             case["mode"] = "closed"

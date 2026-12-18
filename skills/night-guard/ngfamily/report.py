@@ -26,6 +26,17 @@ def family_alert(case):
     lines = [f"🛡️ Night Guard: risco {SEV_PT.get(v.get('severity'), '?')} com {who}",
              f"App: {app} · Contato: {contact}"]
     lines += [f"• {t}" for t in _labels(case)[:4]]
+    if case.get("audience") == "elder" and case.get("mode") == "closed":
+        ev = {i["kind"]: i["value"] for i in case.get("evidence", [])}
+        lines = [f"✅ Night Guard: caso encerrado com {who} ({case.get('closed_reason', 'fim da conversa')})",
+                 f"App: {app} · Contato: {contact}",
+                 f"O golpista perdeu ~{_minutes(case)} min com o Night Guard. Nenhum dinheiro saiu."]
+        for kind, label in (("pix_random_key", "Chave Pix"), ("account_holder", "Titular"), ("bank", "Banco"),
+                            ("amount", "Valor pedido")):
+            if kind in ev:
+                lines.append(f"• {label}: {ev[kind]}")
+        lines.append("Relatório pronto para o banco e o boletim de ocorrência.")
+        return "\n".join(lines)
     if case.get("audience") == "elder":
         if case.get("mode") == "vovo":
             lines.append(f"{who} não precisa responder: o Night Guard assumiu a conversa e está juntando provas.")

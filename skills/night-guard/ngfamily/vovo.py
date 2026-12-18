@@ -50,7 +50,7 @@ def replies_sent(case):
 
 def should_stop(case):
     last = next((m["text"] for m in reversed(case["messages"]) if m["from"] == "contact"), "")
-    if re.search(r"(esquece|deixa pra l[aá]|vai se|vsf|bloque|tchau|forget it)", last, re.I):
+    if re.search(r"(\besquece\b|deixa pra l[aá]|vai se\b|\bvsf\b|bloque|\btchau\b|forget it)", last, re.I):
         return "o golpista desistiu"
     if replies_sent(case) >= MAX_REPLIES:
         return f"limite de {MAX_REPLIES} respostas"

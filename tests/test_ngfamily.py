@@ -155,6 +155,33 @@ class FullFlowThroughCli(unittest.TestCase):
         self.assertIn("family_alert", r["done_by_night_guard"])
         self.assertFalse(ng("vovo-reply", "--case", case, "--text", "oi?")["ok"])
 
+    def test_closing_alert_sums_up_the_case(self):
+        ng = Ng(self)
+        c = "+55 21 97777-0001"
+        ng.event("cida-whatsapp", "WhatsApp", c, "Oi mãe, troquei de número")
+        case = ng.event("cida-whatsapp", "WhatsApp", c, "Me faz um Pix urgente de R$ 900?")["case"]
+        for q in ("Qual a chave, filho?", "E fica no nome de quem?", "Qual banco mesmo?"):
+            ng("vovo-reply", "--case", case, "--text", q)
+        ng.event("cida-whatsapp", "WhatsApp", c, f"Chave {PIX}, no nome de Marcos Vinicius Andrade, Nubank")
+        sent = [json.loads(l)["text"] for l in (Path(ng.dir.name) / "outbox" / "family.jsonl").read_text().splitlines()]
+        self.assertIn("caso encerrado", sent[-1])
+        self.assertIn("Marcos Vinicius Andrade", sent[-1])
+        self.assertIn("Nenhum dinheiro saiu", sent[-1])
+
+    def test_model_tactic_must_fit_its_quote(self):
+        from unittest import mock
+        fake = {"tactics": [{"id": "code_request", "quote": f"a chave é essa mãe: {PIX}"},
+                            {"id": "urgency", "quote": "corre"}]}
+        with mock.patch.object(detect.llm, "ask_json", return_value=fake):
+            v = detect.check_elder([msg(f"a chave é essa mãe: {PIX}"), msg("corre")])
+        self.assertEqual({s["id"] for s in v["signals"]}, {"urgency"})
+
+    def test_saying_esqueceu_is_not_giving_up(self):
+        case = {"messages": [{"from": "contact", "text": "sou eu mãe, o Rafa! esqueceu de mim kkk"}], "evidence": []}
+        self.assertIsNone(vovo.should_stop(case))
+        case["messages"].append({"from": "contact", "text": "esquece mãe, deixa pra lá"})
+        self.assertEqual(vovo.should_stop(case), "o golpista desistiu")
+
     def test_child_case_alerts_parents_without_vovo(self):
         ng = Ng(self)
         r = ng.event("lucas-android", "Discord", "Alex_17", "não conta pros seus pais tá? manda uma foto sua")

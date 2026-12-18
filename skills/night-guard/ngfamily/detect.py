@@ -165,6 +165,17 @@ ELDER_IDS = list(ELDER)
 ELDER_RX = {k: re.compile(v[2], re.I | re.M) for k, v in ELDER.items()}
 ELDER_HIGH_WITH_MONEY = {"new_number", "family_impersonation", "third_party_account", "fake_support", "emotional", "urgency", "secrecy"}
 ELDER_HIGH_ALONE = {"code_request", "remote_access", "fee_to_unlock"}
+# A tactic the model adds must quote words that fit it. These are looser than the rules above, and they stop a
+# small model from, say, calling a Pix key "a verification code".
+ELDER_ANCHOR = {k: re.compile(v, re.I) for k, v in {
+    "code_request": r"c[oó]dig|\bcode\b|\bsms\b|token|senha|password",
+    "remote_access": r"app|aplicativo|link|instal|baix|acess|download|clic|click|anydesk|teamviewer|http",
+    "fee_to_unlock": r"taxa|tarifa|\bfee\b|liber|desbloq|unlock|release",
+    "prize": r"ganh|pr[eê]mi|sorte|gr[aá]tis|won|win|prize|reward|resgat",
+    "too_good": r"lucr|retorno|garant|dobr|profit|return|double|invest",
+    "emotional": r"hospital|acident|pres[oa]|delegacia|advogad|fian|socorro|sequestr|emerg|accident|jail|arrest|lawyer|bail|kidnap",
+    "new_number": r"n[uú]mero|celular|chip|number|phone",
+}.items()}
 
 ELDER_SYSTEM = """You protect older people from scams that arrive by WhatsApp or SMS, mostly in Brazil (Pix).
 You read the messages from one CONTACT and list the scam tactics they use. Tactic ids:
@@ -221,6 +232,9 @@ def check_elder(messages, lang="pt", use_model=True):
             for t in raw["tactics"]:
                 if isinstance(t, dict) and t.get("id") in ELDER and isinstance(t.get("quote"), str):
                     idx = _locate(messages, contact, None, t["quote"])
+                    anchor = ELDER_ANCHOR.get(t["id"])
+                    if anchor and not anchor.search(t["quote"]):
+                        continue  # the quote does not fit the tactic it was filed under
                     if idx is not None:  # the model can add a tactic, but only with words that are really there
                         found.setdefault(t["id"], {"id": t["id"], "message_index": idx, "quote": t["quote"].strip(), "by": "model"})
         elif status == "ok":
