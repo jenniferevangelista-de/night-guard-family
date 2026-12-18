@@ -5,14 +5,17 @@
  *    with no shell tricks. A message from a stranger can't talk the agent into running anything else.
  * 2. after_tool_call: remembers, per run, whether the event was checked and whether vovó mode is on.
  * 3. before_agent_finalize: a family event can't end unchecked. If the model answers without running
- *    `ng event`, or leaves a scammer without the vovó's reply, OpenClaw sends it back for one more pass
- *    with the exact command to run. A small local model may forget; the gate doesn't.
+ *    `ng event`, OpenClaw sends it back for one more pass with the exact command to run.
+ * 4. agent_end: in vovó mode the scammer is never left without an answer. If the model ran `ng event`
+ *    but not `ng vovo-reply`, the gate sends the tool's own draft (which passed the same safety checks).
+ * A small local model may forget; the gate doesn't.
  */
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
+import { execFile } from "node:child_process";
 import { checkCommand } from "./gate.ts";
 
 const EVENT = /Night Guard event\. device: (.+?), app: (.+?), contact: (.+?), source: (.+?)\. text: ([\s\S]*)$/;
-type Run = { checked: boolean; vovo: boolean; replied: boolean; caseId?: string };
+type Run = { checked: boolean; vovo: boolean; replied: boolean; caseId?: string; draft?: string };
 const runs = new Map<string, Run>();
 
 function run(id: string | undefined): Run {
@@ -24,6 +27,23 @@ function run(id: string | undefined): Run {
     if (runs.size > 500) runs.delete(runs.keys().next().value as string);
   }
   return r;
+}
+
+/** The JSON that `ng` printed, out of an exec tool result (whatever shape the runtime wraps it in). */
+function ngJson(v: unknown): Record<string, any> | null {
+  const parts: string[] = [];
+  const walk = (x: unknown) => {
+    if (typeof x === "string") parts.push(x);
+    else if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === "object") Object.values(x).forEach(walk);
+  };
+  walk(v);
+  for (const p of parts) {
+    const i = p.indexOf("{");
+    if (i < 0) continue;
+    try { return JSON.parse(p.slice(i)); } catch { /* not this part */ }
+  }
+  return null;
 }
 
 function text(v: unknown): string {
@@ -62,12 +82,14 @@ export default definePluginEntry({
       const cmd = String((event.params as { command?: unknown })?.command ?? "");
       const out = text(event.result);
       const r = run(event.runId ?? ctx?.runId);
-      if (/\bng\s+event\b/.test(cmd) && /\\?"ok\\?"\s*:\s*true/.test(out)) {
+      const j = ngJson(event.result);
+      if (/\bng\s+event\b/.test(cmd) && j?.ok) {
         r.checked = true;
-        r.vovo = /\\?"mode\\?"\s*:\s*\\?"vovo/.test(out);
-        r.caseId = out.match(/\\?"case\\?"\s*:\s*\\?"([a-z0-9-]+)/)?.[1] ?? r.caseId;
+        r.vovo = j.mode === "vovo";
+        r.caseId = j.case ?? r.caseId;
+        r.draft = j.draft_reply ?? r.draft;
       }
-      if (/\bng\s+vovo-reply\b/.test(cmd) && /send_to_contact/.test(out)) r.replied = true;
+      if (/\bng\s+vovo-reply\b/.test(cmd) && (j?.send_to_contact || /send_to_contact/.test(out))) r.replied = true;
     });
 
     api.on("before_agent_finalize", (event, ctx) => {
@@ -86,17 +108,18 @@ export default definePluginEntry({
           },
         };
       }
-      if (r.vovo && !r.replied) {
-        return {
-          action: "revise",
-          reason: "Night Guard: modo vovó ligado e o golpista ficou sem resposta.",
-          retry: {
-            instruction: `Escreva UMA resposta curta como a vovó e rode: ng vovo-reply --case ${r.caseId ?? "<case>"} --text "<resposta>"`,
-            idempotencyKey: "night-guard-vovo",
-            maxAttempts: 2,
-          },
-        };
-      }
+    });
+
+    api.on("agent_end", (event: any, ctx: any) => {
+      const id = event?.runId ?? ctx?.runId;
+      const r = runs.get(id ?? "unknown");
+      runs.delete(id ?? "unknown");
+      if (!r?.vovo || r.replied || !r.caseId || !r.draft) return;
+      r.replied = true;
+      // argv, not a shell string: the draft can't become a command
+      execFile("ng", ["vovo-reply", "--case", r.caseId, "--text", r.draft], { timeout: 30_000 }, (err) => {
+        api.logger?.info?.(`night-guard-gate: vovó reply sent from the tool's draft (case ${r.caseId})${err ? " failed: " + err.message : ""}`);
+      });
     });
   },
 });

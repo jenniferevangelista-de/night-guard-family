@@ -71,6 +71,11 @@ def scam(max_rounds=10):
     seen = 0
     for _ in range(max_rounds):
         c = case_file(ev["app"], ev["contact"]) or {}
+        for _ in range(20):  # the gate may send the drafted reply a moment after the run ends
+            if c.get("mode") != "vovo" or sum(1 for m in c.get("messages", []) if m.get("by") == "vovo") > seen:
+                break
+            time.sleep(2)
+            c = case_file(ev["app"], ev["contact"]) or {}
         vovo = [m for m in c.get("messages", []) if m.get("by") == "vovo"]
         if c.get("report"):
             stamp("report", path=c["report"])

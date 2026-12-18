@@ -64,9 +64,9 @@ def _next_step(case, member, done):
     if case["mode"] == "closed":
         return tell + f"Caso encerrado. Relatório pronto em {case['report']}. Não responda mais ao contato."
     if case["mode"] == "vovo":
-        return (tell + f"MODO VOVÓ: escreva UMA resposta curta como a vovó ({member['name']}) para o golpista, "
-                f"seguindo vovo.rules e perguntando por vovo.still_missing, e rode: "
-                f"ng vovo-reply --case {case['id']} --text \"<resposta>\"")
+        return (tell + f"MODO VOVÓ: responda o golpista como {member['name']}. Rode agora: "
+                f"ng vovo-reply --case {case['id']} --text {json.dumps(case['draft_reply'], ensure_ascii=False)}  "
+                f"(pode reescrever o texto, curto e no jeito da vovó)")
     if sev in ("none", "low"):
         return "Nada a fazer. Não avise a família."
     if sev == "medium":
@@ -89,6 +89,8 @@ def cmd_event(a):
     case["verdict"] = detect.check(case["messages"], member["role"], use_model=not a.no_model)
     case["evidence"] = evidence.extract(case["messages"])
     done = _escalate(case, member, before)
+    if case["mode"] == "vovo":
+        case["draft_reply"] = vovo.draft(case, member, use_model=not a.no_model)
     cases.save(case)
     v = case["verdict"]
     res = {"ok": True, "case": case["id"], "member": member["name"], "audience": member["role"],
@@ -98,6 +100,7 @@ def cmd_event(a):
            "mode": case["mode"], "next": _next_step(case, member, done)}
     if case["mode"] == "vovo":
         res["vovo"] = vovo.brief(case)
+        res["draft_reply"] = case["draft_reply"]
         res["last_messages"] = [f"{'GOLPISTA' if m['from'] == 'contact' else 'VOVÓ'}: {m['text']}" for m in case["messages"][-6:]]
     out(res)
 
