@@ -67,15 +67,15 @@ ng event --device lucas-android --app Discord --contact "Alex_17" \
   --text "quantos anos vc tem? não conta pros seus pais" --source bridge-android
 ```
 
-`ng` answers with JSON: the severity, each tactic **with a verbatim quote** from the chat, and the `next` step.
-The agent follows `next`. Then the commands below come into play:
+`ng` answers with JSON: the severity, each tactic **with a verbatim quote** from the chat, what Night Guard
+already did (`done_by_night_guard`), and the `next` step for the agent.
 
-| Command | When |
+| What happens | Who does it |
 |---|---|
-| `ng alert --case …` | Risk is high, so a short alert goes to the guardians: who, which app, which quotes, what to do. |
-| `ng vovo-start --case …` | Pix scam against an elder who turned on vovó mode. The agent takes over the conversation. |
-| `ng vovo-reply --case … --text "…"` | Every reply as the grandmother goes through here first. **The tool blocks** CPF numbers, 6-digit codes, passwords and "I already sent it". |
-| `ng report --case …` | The scammer gave up, or the evidence is complete. It writes the report: tactics, Pix key, holder name, bank, amount, minutes he wasted, plus ready-to-send text for the bank, the police report (BO) and WhatsApp's Report button. |
+| **Alert the guardians**, once per contact, the moment risk turns high: who, which app, which quotes, what to do. | `ng event`, by itself |
+| **Start vovó mode** when an elder who opted in gets a Pix scam. | `ng event`, by itself |
+| **Answer the scammer as the grandmother.** `ng` hands the agent a checked draft; the agent may rewrite it in its own words and sends it with `ng vovo-reply`. **The tool blocks** CPF numbers, 6-digit codes, passwords, receipts and "I already sent it". | the agent |
+| **Close the case** once the Pix key, holder name and bank are in, or after 12 replies: write the report (tactics, Pix key, holder, bank, amount, minutes he wasted, plus ready-to-send text for the bank, the police report (BO) and WhatsApp's Report button) and tell the family. | `ng event`, by itself |
 
 ### Guardrails that live in code, not in the prompt
 
@@ -100,7 +100,7 @@ You need Node 24+, Python 3.10+, and a local OpenAI-compatible model (llama.cpp'
 
 ```bash
 npm install -g openclaw@latest
-llama-server -m Qwen3-4B-Instruct-2507-Q4_K_M.gguf --alias ng-brain --jinja -c 32768 --port 8080 &
+llama-server -m Qwen3-4B-Instruct-2507-Q4_K_M.gguf --alias ng-brain --jinja -c 16384 --port 8080 &
 openclaw onboard        # pick llama.cpp → existing server → http://127.0.0.1:8080/v1
 
 # the agent's workspace and the skill (a real folder: OpenClaw ignores symlinked skills)
