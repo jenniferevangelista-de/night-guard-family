@@ -54,6 +54,7 @@
   .banner { margin: 10px 12px 0; padding: 8px 12px; border-radius: 12px; background: #FBEBD3; color: #7A4A06; font-size: 14px; font-weight: 700; display: none; }
   .banner.on { display: block; }
   .alert { background: #fff; border-left: 5px solid var(--alarm); border-radius: 12px; padding: 10px 12px; white-space: pre-line; align-self: stretch; }
+  .alert.done { border-left-color: var(--calm); }
   .alert.fresh { animation: lamp 2.4s ease-out 1; }
   @keyframes lamp { 0% { box-shadow: 0 0 0 0 #E39A2DCC; } 40% { box-shadow: 0 0 0 14px #E39A2D33; } 100% { box-shadow: 0 0 0 0 #E39A2D00; } }
   .report { background: #fff; border: 2px solid var(--lamp); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
@@ -152,7 +153,7 @@ function mom(st) {
   const feed = document.getElementById("mom");
   document.getElementById("alertCount").textContent = `${st.alerts.length} alerta${st.alerts.length === 1 ? "" : "s"}`;
   if (!st.alerts.length && !st.report) return;
-  let html = st.alerts.map((a, i) => `<div class="alert${i >= seenAlerts ? " fresh" : ""}">${esc(a.text)}</div>`).join("");
+  let html = st.alerts.map((a, i) => `<div class="alert${a.text.startsWith("✅") ? " done" : ""}${i >= seenAlerts ? " fresh" : ""}">${esc(a.text)}</div>`).join("");
   if (st.report) {
     const md = st.report.markdown;
     const keys = [...md.matchAll(/\| (Chave Pix[^|]*|Nome do titular[^|]*|Banco citado|Valor pedido) \| `([^`]+)`/g)];
