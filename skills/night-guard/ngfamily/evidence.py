@@ -17,7 +17,7 @@ PATTERNS = [
     ("amount", re.compile(r"R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\b\d+(?:,\d{2})? ?reais\b|\$\s?\d+(?:[.,]\d+)?", re.I)),
 ]
 BANKS = re.compile(r"\b(nubank|ita[uú]|bradesco|santander|caixa|banco do brasil|inter|c6|picpay|mercado ?pago|pagbank|neon|sicoob|sicredi|bb)\b", re.I)
-NAME_HINT = re.compile(r"(?:no nome d[aeo]|em nome d[aeo]|titular:?|favorecid[oa]:?|benefici[aá]ri[oa]:?)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]+(?:\s+(?:d[aeo]s?\s+)?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]+){0,4})")
+NAME_HINT = re.compile(r"(?:no nome d[aeo]|em nome d[aeo]|titular:?|favorecid[oa]:?|benefici[aá]ri[oa]:?|(?:vai\s+)?aparece(?:r)?(?:\s+o\s+nome(?:\s+d[aeo])?)?:?|o\s+nome\s+(?:é|e|eh):?)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]+(?:\s+(?:d[aeo]s?\s+)?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]+){0,4})")
 
 
 def extract(messages):

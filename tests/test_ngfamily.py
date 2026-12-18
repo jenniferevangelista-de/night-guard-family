@@ -90,6 +90,13 @@ class Evidence(unittest.TestCase):
     def test_ignores_what_grandma_wrote(self):
         self.assertEqual(evidence.extract([msg(f"minha chave é {PIX}", "me")]), [])
 
+    def test_holder_name_in_everyday_phrasing(self):
+        for text, name in (("vai aparecer Marcos Vinicius Andrade, é o dono do apê", "Marcos Vinicius Andrade"),
+                           ("o nome é Ana Paula Souza", "Ana Paula Souza")):
+            got = [i["value"] for i in evidence.extract([msg(text)]) if i["kind"] == "account_holder"]
+            self.assertEqual(got, [name])
+        self.assertEqual(evidence.extract([msg("aparece um erro aqui")]), [])
+
 
 class VovoGuardrails(unittest.TestCase):
     def test_blocks_fake_payment_codes_and_documents(self):
