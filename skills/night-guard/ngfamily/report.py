@@ -26,6 +26,8 @@ def family_alert(case):
     lines = [f"🛡️ Night Guard: risco {SEV_PT.get(v.get('severity'), '?')} com {who}",
              f"App: {app} · Contato: {contact}"]
     lines += [f"• {t}" for t in _labels(case)[:4]]
+    if v.get("analysis_status") not in (None, "ok"):
+        lines.append("⚠️ A IA de casa não respondeu: só as regras fixas checaram esta conversa.")
     if case.get("audience") == "elder" and case.get("mode") == "closed":
         ev = {i["kind"]: i["value"] for i in case.get("evidence", [])}
         lines = [f"✅ Night Guard: caso encerrado com {who} ({case.get('closed_reason', 'fim da conversa')})",

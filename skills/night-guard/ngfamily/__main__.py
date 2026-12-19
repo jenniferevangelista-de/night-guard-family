@@ -135,6 +135,12 @@ def cmd_vovo_reply(a):
     problems = vovo.check_reply(a.text)
     if problems:
         return out({"ok": False, "blocked": problems, "next": "Reescreva a resposta sem isso e envie de novo."})
+    last = next((m for m in reversed(c["messages"]) if m.get("by") == "vovo"), None)
+    later = last is not None and any(m.get("from") == "contact" for m in c["messages"][c["messages"].index(last) + 1:])
+    if last and not later and last["text"] == a.text and (last.get("delivery") or {}).get("ok", True):
+        # a retry of a reply that already went out: never send the same line twice
+        return out({"ok": True, "sent_to_contact": a.text, "already_sent": True, "case": c["id"],
+                    "next": "Essa resposta já tinha sido enviada. Espere a próxima mensagem do contato."})
     sent = deliver.send(deliver.channel_for(c.get("app")), c.get("contact"), a.text)
     cases.add_message(c, a.text, "vovo")
     c["messages"][-1]["delivery"] = sent

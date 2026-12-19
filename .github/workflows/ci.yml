@@ -11,6 +11,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python -m unittest discover -s tests -v
+      - name: held-out chats, rules only (never used to tune the rules)
+        run: |
+          python eval/heldout.py | tee heldout.json
+          python - <<'PY'
+          import json
+          r = json.load(open("heldout.json"))
+          assert r["elder"]["false_alarms"] == 0 and r["child"]["false_alarms"] == 0, "the rules raised a false alarm"
+          assert r["elder"]["caught"] >= 13, "the rules now miss more elder scams"
+          PY
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
       - run: node --test openclaw/plugin/test/gate.test.ts

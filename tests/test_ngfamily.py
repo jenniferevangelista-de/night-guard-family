@@ -193,6 +193,29 @@ class FullFlowThroughCli(unittest.TestCase):
         self.assertIn("message|send|--channel|whatsapp|--target|+5521977770002|-m|Qual a chave, filho?|--json|", calls)
         self.assertTrue(any("--target|+5511900000001|" in line for line in calls))  # the family alert
 
+    def test_a_retried_reply_is_not_sent_twice(self):
+        ng = Ng(self)
+        log = Path(ng.dir.name) / "sent.log"
+        fake = Path(ng.dir.name) / "openclaw"
+        fake.write_text(f"#!/bin/sh\necho x >> {log}\necho '{{\"ok\": true}}'\n")
+        fake.chmod(0o755)
+        ng.env.update(NG_DELIVER="openclaw", NG_OPENCLAW=str(fake))
+        c = "+55 21 97777-0004"
+        ng.event("cida-whatsapp", "WhatsApp", c, "Oi mãe, troquei de número")
+        case = ng.event("cida-whatsapp", "WhatsApp", c, "Me faz um Pix urgente de R$ 900?")["case"]
+        before = len(log.read_text().splitlines())
+        self.assertNotIn("already_sent", ng("vovo-reply", "--case", case, "--text", "Qual a chave, filho?"))
+        self.assertTrue(ng("vovo-reply", "--case", case, "--text", "Qual a chave, filho?")["already_sent"])
+        self.assertEqual(len(log.read_text().splitlines()), before + 1)
+
+    def test_alert_says_when_only_the_rules_checked(self):
+        ng = Ng(self)  # its model address points nowhere
+        r = ng("event", "--device", "lucas-android", "--app", "Discord", "--contact", "Alex_17",
+               "--text", "quantos anos vc tem? não conta pros seus pais", "--source", "test")
+        sent = (Path(ng.dir.name) / "outbox" / "family.jsonl").read_text()
+        self.assertEqual(r["analysis_status"], "unavailable")
+        self.assertIn("só as regras fixas", sent)
+
     def test_a_failed_send_is_reported(self):
         ng = Ng(self)
         ng.env.update(NG_DELIVER="openclaw", NG_OPENCLAW="/bin/false")
