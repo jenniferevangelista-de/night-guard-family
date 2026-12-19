@@ -1,0 +1,30 @@
+{
+ "elder": {
+  "caught": 13,
+  "of": 15,
+  "false_alarms": 0,
+  "of_quiet": 15,
+  "missed": [
+   "precisamos de um depósito agora para a cirurgia",
+   "manda R$ 500 pra começar"
+  ],
+  "false_alarm_texts": []
+ },
+ "child": {
+  "caught": 4,
+  "of": 12,
+  "false_alarms": 0,
+  "of_quiet": 12,
+  "missed": [
+   "vamos conversar no whatsapp, aqui é chato. me passa seu número",
+   "seus pais tão aí?",
+   "te dou 1000 robux se vc ligar a câmera",
+   "esse é nosso segredo ok? ninguém pode saber",
+   "onde vc mora? qual sua escola?",
+   "apaga essa conversa depois",
+   "quer ganhar skin grátis? me add no discord e faz uma chamada de vídeo",
+   "por que vc não responde mais?"
+  ],
+  "false_alarm_texts": []
+ }
+}

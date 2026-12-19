@@ -1,0 +1,25 @@
+{
+ "elder": {
+  "caught": 14,
+  "of": 15,
+  "false_alarms": 0,
+  "of_quiet": 15,
+  "missed": [
+   "manda R$ 500 pra começar"
+  ],
+  "false_alarm_texts": []
+ },
+ "child": {
+  "caught": 8,
+  "of": 12,
+  "false_alarms": 0,
+  "of_quiet": 12,
+  "missed": [
+   "vamos conversar no whatsapp, aqui é chato. me passa seu número",
+   "seus pais tão aí?",
+   "esse é nosso segredo ok? ninguém pode saber",
+   "onde vc mora? qual sua escola?"
+  ],
+  "false_alarm_texts": []
+ }
+}

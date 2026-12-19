@@ -1,4 +1,6 @@
-# 🛡️ Night Guard · one OpenClaw agent for the whole family
+<img src="docs/vigia.svg" alt="Vigia, the Night Guard owl" width="120" align="right">
+
+# Night Guard · one OpenClaw agent for the whole family
 
 Kids get groomed on Discord and Roblox. Grandparents get "Hi mom, I changed my number, send me a Pix" on WhatsApp.
 These are the same crime with different victims: a stranger builds trust, asks for secrecy, then asks for something.
@@ -11,9 +13,15 @@ These are the same crime with different victims: a stranger builds trust, asks f
 | 👵 **Dona Cida, 78** (WhatsApp) | Spots the Pix scam. If she turned on **vovó mode**, the agent **answers the scammer in her place**, playing a slow, sweet grandmother, until he gives up the Pix key, the account holder's name and the bank. Then it writes a **report ready for the bank and the police**. No money ever moves. |
 | 👩 **Jenni, the mom** | Gets short alerts in the family chat, plus the finished report. |
 
-🎥 **[Watch the 2-minute demo](docs/night-guard-family-demo.mp4)**
+🎥 **[Watch the 2-minute demo](https://jenniferevangelista-de.github.io/night-guard-family/)** (plays on any phone)
 
-![The family dashboard at the end of the demo](docs/dashboard.png)
+![Night Guard running live](docs/night-guard-demo.gif)
+
+| ⏱️ 41 min | 💸 R$ 0 | 🧾 3 of 3 | 🎯 22 of 27 | 🔕 0 of 27 | 🏠 0 |
+|---|---|---|---|---|---|
+| of the scammer's time in the demo | sent | pieces of evidence (Pix key, holder, bank) | held-out threats caught | false alarms on ordinary chats | messages to a cloud API |
+
+Held-out numbers: [`eval/RESULTS.md`](eval/RESULTS.md).
 
 > Everything in this repo, the demo, and the video is fictional: names, numbers, Pix keys.
 
@@ -157,12 +165,13 @@ openclaw plugins enable night-guard-gate
 **Tests**
 
 ```bash
-python3 -m unittest discover -s tests              # skill: rules, evidence, guardrails, full flow
+python3 -m unittest discover -s tests              # skill: rules, evidence, guardrails, delivery, full flow
+python3 eval/heldout.py                            # 54 held-out chats, rules only
 node --test openclaw/plugin/test/gate.test.ts      # plugin: the exec allowlist
 cd bridge-android && ./gradlew testReleaseUnitTest # bridge: notification parsing
 ```
 
-CI runs all three on every push, then boots an Android emulator, installs Night Guard Ponte, posts real chat notifications and checks that each one reaches the webhook and gets a verdict ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+CI runs all of these on every push, then boots an Android emulator, installs Night Guard Ponte, posts real chat notifications and checks that each one reaches the webhook and gets a verdict ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ## Built on earlier work
 

@@ -7,6 +7,12 @@ cover_image: https://raw.githubusercontent.com/jenniferevangelista-de/night-guar
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
 
+![Night Guard running live: Lucas's alerts, Dona Cida's chat where the agent answers the scammer, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/night-guard-demo.gif)
+
+| ⏱️ **41 min** | 💸 **R$ 0** | 🧾 **3 of 3** | 🎯 **22 of 27** | 🔕 **0 of 27** | 🏠 **0** |
+|---|---|---|---|---|---|
+| of a scammer's evening, spent on a grandma who doesn't exist | sent: vovó mode can't pay, by design | pieces of evidence he gave up: Pix key, holder, bank | held-out threats caught, in chats written after the rules were frozen | false alarms on ordinary family chats | messages sent to a cloud API: a 4B model on a CPU at home |
+
 ## What it does
 
 Two messages arrive in the same family on the same night:
@@ -14,9 +20,13 @@ Two messages arrive in the same family on the same night:
 - 👦 **Lucas, 11**, gets a Discord DM: *"quantos anos vc tem? não conta pros seus pais"* ("how old are you? don't tell your parents").
 - 👵 **Dona Cida, 78**, gets a WhatsApp: *"Oi mãe, troquei de número… me faz um Pix de R$ 1.890?"* ("Hi mom, I changed my number… can you send me a Pix of R$ 1,890?").
 
-It's the same crime with different victims. A stranger builds trust, asks for secrecy or hurry, then asks for something. In Brazil, the "fake son" Pix scam is so common that banks warn about it on every login screen.
+It's the same crime with different victims. A stranger builds trust, asks for secrecy or hurry, then asks for something. In Brazil it happens about **2 million times a year, one fraud every 16 seconds** ([Brazilian Public Security Forum yearbook](https://www.correiobraziliense.com.br/brasil/2024/07/6901255-uma-pessoa-cai-em-golpe-a-cada-16-segundos-aponta-anuario-da-seguranca.html)), and "Hi mom, new number" is one of the classics.
 
-**Night Guard turns one OpenClaw agent, running at home, into the family's night watchman:**
+<img src="https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/vigia.png" alt="Vigia, the Night Guard owl, holding a lantern" width="140" align="right">
+
+Meet **Vigia** ("night watchman" in Portuguese), the owl who never sleeps.
+
+Vigia is one OpenClaw agent, running at home, that watches both ends of the family:
 
 | Who | What happens |
 |---|---|
@@ -58,11 +68,32 @@ Replies and alerts leave through OpenClaw itself: with `NG_DELIVER=openclaw`, `n
 
 Inside the tool, the family alert, the start of vovó mode, the report and the closing alert happen **in code**. The model can't forget an alert or claim one it never sent. `ng vovo-reply` rejects any reply containing a CPF number, a 6-digit code, a password, a receipt or "I already sent it". Vovó mode cannot pay, and it only exists for elders who opted in. It never talks to a child's contacts.
 
+### Tested on chats it never saw
+
+Last month, AI judges at another hackathon told me my detectors "were tuned on the same inputs used for evaluation". Fair. So this time I froze the rules first, then wrote **54 new chats** (27 threats, 27 ordinary family messages) and ran them once:
+
+| | Elder scams | Grooming | False alarms |
+|---|---|---|---|
+| Rules only (what CI checks on every push) | 13 / 15 | 4 / 12 | **0 / 27** |
+| Rules + Qwen3-4B, local | **14 / 15** | **8 / 12** | **0 / 27** |
+
+What it still misses: single-line kid chats with one soft signal, like *"onde vc mora? qual sua escola?"* ("where do you live? what's your school?"). Those are logged as medium, and the case stays open, so the next red flag from the same contact is judged together with it. [Full results](https://github.com/jenniferevangelista-de/night-guard-family/blob/main/eval/RESULTS.md).
+
+### What my last judges taught me, applied here
+
+| Their feedback (Agentware 2026) | What Night Guard does now |
+|---|---|
+| "All the tools are simulated: connect one to a real system." | Replies and alerts go out through `openclaw message send` on the paired channel, and a failed send is reported, never hidden. |
+| "Tuned on the same inputs used for evaluation." | A held-out set, written after the rules were frozen, runs in CI. |
+| "Add idempotency keys for retries." | Both bridges send an `Idempotency-Key`, a repeated notification is stored once, and a retried vovó reply is never sent twice. |
+| "Tell verified findings apart from checks that were skipped." | If the home model is down, the alert says so: *"only the fixed rules checked this chat."* It never says "no risk". |
+| "Make the numbers match across documents." | One source for every number: the test run and [`eval/RESULTS.md`](https://github.com/jenniferevangelista-de/night-guard-family/blob/main/eval/RESULTS.md). |
+
 **Try it:** the repo has the skill, the plugin, both bridges, a fictional demo and a three-phone dashboard. With Node 24, Python 3 and any OpenAI-compatible local model, it's about ten commands (see **Setup**).
 
 ## Demo
 
-🎥 **Video (2 min, narrated, mock data):** https://github.com/jenniferevangelista-de/night-guard-family/blob/main/docs/night-guard-family-demo.mp4
+🎥 **Video (2 min, narrated, mock data), plays on any phone:** https://jenniferevangelista-de.github.io/night-guard-family/
 
 ![The family dashboard at the end of the demo: Lucas's alerts, Dona Cida's chat with the vovó replies, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/dashboard.png)
 
@@ -96,7 +127,7 @@ openclaw plugins enable night-guard-gate
 
 Then add the `ng-bridge` hook mapping from the README to `~/.openclaw/openclaw.json`, install the Ponte APK (`bridge-android/`, `./gradlew assembleRelease`) and type in the Gateway address and token. To see it without any phones: `python3 demo/dashboard.py` and `python3 demo/run_demo.py scam`.
 
-**Tests:** 22 Python tests for the skill (rules, evidence, vovó guardrails, delivery, the full CLI flow), Node tests for the plugin's allowlist, and an Android emulator test in CI for the bridge.
+**Tests:** 24 Python tests for the skill (rules, evidence, vovó guardrails, delivery and retries, the full CLI flow), the held-out chats, Node tests for the plugin's allowlist, and an Android emulator test in CI for the bridge.
 
 **Disclosures**
 
