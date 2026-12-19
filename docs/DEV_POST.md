@@ -1,6 +1,6 @@
 ---
 title: My grandma's new bodyguard is an OpenClaw agent that answers the scammer for her
-published: false
+published: true
 tags: devchallenge, openclawchallenge, ai, security
 cover_image: https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main/docs/vigia-cover.png
 ---
