@@ -17,7 +17,7 @@ These are the same crime with different victims: a stranger builds trust, asks f
 
 ![Vigia running live](docs/vigia-demo.gif)
 
-| ⏱️ 54 min | 💸 R$ 0 | 🧾 3 of 3 | 🎯 22 of 27 | 🔕 0 of 27 | 🏠 0 |
+| ⏱️ 40 min | 💸 R$ 0 | 🧾 3 of 3 | 🎯 22 of 27 | 🔕 0 of 27 | 🏠 0 |
 |---|---|---|---|---|---|
 | of the scammer's time in the demo | sent | pieces of evidence (Pix key, holder, bank) | held-out threats caught | false alarms on ordinary chats | messages to a cloud API |
 

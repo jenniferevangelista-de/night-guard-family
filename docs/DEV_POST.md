@@ -9,7 +9,7 @@ cover_image: https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main
 
 ![Vigia running live: Lucas's alerts, Dona Cida's chat where the agent answers the scammer, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main/docs/vigia-demo.gif)
 
-| ⏱️ **54 min** | 💸 **R$ 0** | 🧾 **3 of 3** | 🎯 **22 of 27** | 🔕 **0 of 27** | 🏠 **0** |
+| ⏱️ **40 min** | 💸 **R$ 0** | 🧾 **3 of 3** | 🎯 **22 of 27** | 🔕 **0 of 27** | 🏠 **0** |
 |---|---|---|---|---|---|
 | of a scammer's evening, spent on a grandma who doesn't exist | sent: vovó mode can't pay, by design | pieces of evidence he gave up: Pix key, holder, bank | held-out threats caught, in chats written after the rules were frozen | false alarms on ordinary family chats | messages sent to a cloud API: a 4B model on a CPU at home |
 
