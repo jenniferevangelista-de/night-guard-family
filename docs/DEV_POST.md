@@ -2,12 +2,12 @@
 title: My grandma's new bodyguard is an OpenClaw agent that answers the scammer for her
 published: false
 tags: devchallenge, openclawchallenge, ai, security
-cover_image: https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/cover.png
+cover_image: https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main/docs/vigia-cover.png
 ---
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
 
-![Vigia running live: Lucas's alerts, Dona Cida's chat where the agent answers the scammer, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/vigia-demo.gif)
+![Vigia running live: Lucas's alerts, Dona Cida's chat where the agent answers the scammer, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main/docs/vigia-demo.gif)
 
 | ⏱️ **41 min** | 💸 **R$ 0** | 🧾 **3 of 3** | 🎯 **22 of 27** | 🔕 **0 of 27** | 🏠 **0** |
 |---|---|---|---|---|---|
@@ -22,9 +22,11 @@ Two messages arrive in the same family on the same night:
 
 It's the same crime with different victims. A stranger builds trust, asks for secrecy or hurry, then asks for something. In Brazil it happens about **2 million times a year, one fraud every 16 seconds** ([Brazilian Public Security Forum yearbook](https://www.correiobraziliense.com.br/brasil/2024/07/6901255-uma-pessoa-cai-em-golpe-a-cada-16-segundos-aponta-anuario-da-seguranca.html)), and "Hi mom, new number" is one of the classics.
 
-<img src="https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/vigia.png" alt="Vigia, the night-watch owl, holding a lantern" width="140" align="right">
+<img src="https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main/docs/vigia.png" alt="Vigia, the night-watch owl, holding a lantern" width="140" align="right">
 
 Meet **Vigia** ("night watchman" in Portuguese), the owl who never sleeps.
+
+On the family dashboard, Vigia narrates what the agent is doing, in plain words. It looks at the phone where something is happening, frowns at a scam, says *"Peguei a chave Pix! 🔑"* ("Got the Pix key!") the moment the scammer gives it up, and closes its eyes, happy, when the case is closed.
 
 Vigia is one OpenClaw agent, running at home, that watches both ends of the family:
 
@@ -77,7 +79,7 @@ Last month, AI judges at another hackathon told me my detectors "were tuned on t
 | Rules only (what CI checks on every push) | 13 / 15 | 4 / 12 | **0 / 27** |
 | Rules + Qwen3-4B, local | **14 / 15** | **8 / 12** | **0 / 27** |
 
-What it still misses: single-line kid chats with one soft signal, like *"onde vc mora? qual sua escola?"* ("where do you live? what's your school?"). Those are logged as medium, and the case stays open, so the next red flag from the same contact is judged together with it. [Full results](https://github.com/jenniferevangelista-de/night-guard-family/blob/main/eval/RESULTS.md).
+What it still misses: single-line kid chats with one soft signal, like *"onde vc mora? qual sua escola?"* ("where do you live? what's your school?"). Those are logged as medium, and the case stays open, so the next red flag from the same contact is judged together with it. [Full results](https://github.com/jenniferevangelista-de/vigia/blob/main/eval/RESULTS.md).
 
 ### What my last judges taught me, applied here
 
@@ -87,15 +89,15 @@ What it still misses: single-line kid chats with one soft signal, like *"onde vc
 | "Tuned on the same inputs used for evaluation." | A held-out set, written after the rules were frozen, runs in CI. |
 | "Add idempotency keys for retries." | Both bridges send an `Idempotency-Key`, a repeated notification is stored once, and a retried vovó reply is never sent twice. |
 | "Tell verified findings apart from checks that were skipped." | If the home model is down, the alert says so: *"only the fixed rules checked this chat."* It never says "no risk". |
-| "Make the numbers match across documents." | One source for every number: the test run and [`eval/RESULTS.md`](https://github.com/jenniferevangelista-de/night-guard-family/blob/main/eval/RESULTS.md). |
+| "Make the numbers match across documents." | One source for every number: the test run and [`eval/RESULTS.md`](https://github.com/jenniferevangelista-de/vigia/blob/main/eval/RESULTS.md). |
 
 **Try it:** the repo has the skill, the plugin, both bridges, a fictional demo and a three-phone dashboard. With Node 24, Python 3 and any OpenAI-compatible local model, it's about ten commands (see **Setup**).
 
 ## Demo
 
-🎥 **Video (2 min, narrated, mock data), plays on any phone:** https://jenniferevangelista-de.github.io/night-guard-family/
+🎥 **Video (2 min, narrated, mock data), plays on any phone:** https://jenniferevangelista-de.github.io/vigia/
 
-![The family dashboard at the end of the demo: Lucas's alerts, Dona Cida's chat with the vovó replies, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/night-guard-family/main/docs/dashboard.png)
+![The family dashboard at the end of the demo: Lucas's alerts, Dona Cida's chat with the vovó replies, and Mom's alerts with the report](https://raw.githubusercontent.com/jenniferevangelista-de/vigia/main/docs/dashboard.png)
 
 What you'll see, all running live on one machine with a 4B model on the CPU:
 
@@ -113,7 +115,7 @@ Everything in the video is fictional: names, numbers and the Pix key. So that no
 
 ## Setup
 
-**Repo:** https://github.com/jenniferevangelista-de/night-guard-family
+**Repo:** https://github.com/jenniferevangelista-de/vigia
 
 ```bash
 npm install -g openclaw@latest

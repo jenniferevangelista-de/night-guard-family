@@ -13,7 +13,7 @@ These are the same crime with different victims: a stranger builds trust, asks f
 | 👵 **Dona Cida, 78** (WhatsApp) | Spots the Pix scam. If she turned on **vovó mode**, the agent **answers the scammer in her place**, playing a slow, sweet grandmother, until he gives up the Pix key, the account holder's name and the bank. Then it writes a **report ready for the bank and the police**. No money ever moves. |
 | 👩 **Jenni, the mom** | Gets short alerts in the family chat, plus the finished report. |
 
-🎥 **[Watch the 2-minute demo](https://jenniferevangelista-de.github.io/night-guard-family/)** (plays on any phone)
+🎥 **[Watch the 2-minute demo](https://jenniferevangelista-de.github.io/vigia/)** (plays on any phone)
 
 ![Vigia running live](docs/vigia-demo.gif)
 

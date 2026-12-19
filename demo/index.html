@@ -18,10 +18,29 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--dusk); color: var(--ink); font: 17px/1.45 "Atkinson Hyperlegible", system-ui, sans-serif; }
-  header { display: flex; align-items: center; gap: 20px; padding: 18px 40px 4px; }
-  h1 { font: 800 34px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; margin: 0; display: flex; align-items: center; gap: 10px; }
-  h1 .vigia { width: 58px; height: 58px; flex: none; }
-  header p { margin: 0; color: #4A4F6E; max-width: 62ch; }
+  header { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; align-items: center; padding: 14px 40px 0; }
+  h1 { font: 800 40px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; margin: 0 0 6px; }
+  header p { margin: 0; color: #4A4F6E; max-width: 46ch; }
+  .narrator { grid-column: 2 / 4; display: flex; align-items: center; gap: 16px; }
+  .owl { width: 112px; height: 112px; flex: none; overflow: visible; }
+  .owl #pupils { transform: translate(var(--lx, 0px), var(--ly, 0px)); transition: transform .5s ease; }
+  .owl #lids rect { transform-box: fill-box; transform-origin: top; transform: scaleY(0); animation: blink 6s infinite; }
+  .owl #happy, .owl #brows { opacity: 0; transition: opacity .3s; }
+  .owl.alert #brows { opacity: 1; }
+  .owl.alert #glow, .owl.busy #glow { animation: glow 1.6s ease-in-out infinite; }
+  .owl.happy #lids rect { transform: scaleY(1); animation: none; }
+  .owl.happy #happy { opacity: 1; }
+  .owl.happy #glow { opacity: .4; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }
+  @keyframes glow { 50% { opacity: .55; } }
+  .say { position: relative; flex: 1; margin: 0; max-width: 60ch; background: #fff; color: var(--ink); border-radius: 18px;
+         padding: 12px 16px; font-size: 18px; font-weight: 700; box-shadow: 0 8px 22px -16px #1A1F3D99; }
+  .say::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -9px; border: 9px solid transparent; border-left: 0; border-right-color: #fff; }
+  .say.alert { box-shadow: 0 0 0 3px var(--alarm); }
+  .say.happy { box-shadow: 0 0 0 3px var(--calm); }
+  .say.pop { animation: pop .45s ease-out 1; }
+  @keyframes pop { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  .mini { width: 22px; height: 22px; vertical-align: -5px; }
   .stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; padding: 18px 40px 10px; align-items: start; }
   .who { font: 600 20px/1.2 "Bricolage Grotesque", sans-serif; margin: 0 0 4px 6px; }
   .who small { display: block; font: 400 14px "Atkinson Hyperlegible"; color: #5A5F7E; margin-top: 2px; }
@@ -72,57 +91,58 @@
   .step.exec .t { color: var(--ink); font-weight: 600; }
   .step.result .t { color: var(--calm); }
   .step.say .t { color: #5A5F7E; font-family: "Atkinson Hyperlegible", sans-serif; }
-  @media (prefers-reduced-motion: reduce) { .alert.fresh { animation: none; } .feed { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { .alert.fresh, .say.pop, .owl #lids rect, .owl #glow { animation: none !important; } .owl #pupils { transition: none; } .feed { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <header>
-  <h1><svg class="vigia" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-labelledby="t">
-  <title id="t">Vigia, the night-watch owl, holding a lantern</title>
-  <!-- lantern glow -->
-  <circle cx="222" cy="178" r="34" fill="#E39A2D" opacity=".22"/>
-  <!-- ear tufts -->
-  <path d="M62 64 L52 22 L92 50 Z" fill="#1A1F3D"/>
-  <path d="M178 64 L188 22 L148 50 Z" fill="#1A1F3D"/>
-  <!-- body -->
-  <ellipse cx="120" cy="140" rx="82" ry="98" fill="#1A1F3D"/>
-  <!-- belly -->
-  <ellipse cx="120" cy="170" rx="52" ry="58" fill="#EDEAF6"/>
-  <path d="M96 160 q8 8 16 0 M120 160 q8 8 16 0 M108 182 q8 8 16 0 M132 182 q8 8 16 0" stroke="#C9C3E0" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <!-- face disc -->
-  <ellipse cx="88" cy="92" rx="36" ry="34" fill="#2C3360"/>
-  <ellipse cx="152" cy="92" rx="36" ry="34" fill="#2C3360"/>
-  <!-- eyes -->
-  <circle cx="88" cy="92" r="26" fill="#FFF8EC"/>
-  <circle cx="152" cy="92" r="26" fill="#FFF8EC"/>
-  <circle cx="92" cy="95" r="14" fill="#E39A2D"/>
-  <circle cx="148" cy="95" r="14" fill="#E39A2D"/>
-  <circle cx="93" cy="96" r="8" fill="#1A1F3D"/>
-  <circle cx="147" cy="96" r="8" fill="#1A1F3D"/>
-  <circle cx="97" cy="91" r="3.5" fill="#fff"/>
-  <circle cx="151" cy="91" r="3.5" fill="#fff"/>
-  <!-- beak -->
-  <path d="M112 112 L128 112 L120 128 Z" fill="#E39A2D"/>
-  <!-- wings -->
-  <ellipse cx="44" cy="150" rx="18" ry="44" transform="rotate(14 44 150)" fill="#2C3360"/>
-  <ellipse cx="194" cy="150" rx="18" ry="42" transform="rotate(-40 194 150)" fill="#2C3360"/>
-  <!-- cheeks -->
-  <ellipse cx="80" cy="126" rx="9" ry="5" fill="#F2A7A0" opacity=".9"/>
-  <ellipse cx="160" cy="126" rx="9" ry="5" fill="#F2A7A0" opacity=".9"/>
-  <!-- lantern -->
-  <path d="M222 142 v10" stroke="#1A1F3D" stroke-width="4" stroke-linecap="round"/>
-  <rect x="208" y="150" width="28" height="8" rx="3" fill="#1A1F3D"/>
-  <rect x="210" y="158" width="24" height="30" rx="6" fill="#FFD27A" stroke="#1A1F3D" stroke-width="4"/>
-  <path d="M222 164 q6 8 0 16 q-6 -8 0 -16" fill="#E39A2D"/>
-  <rect x="208" y="188" width="28" height="7" rx="3" fill="#1A1F3D"/>
-  <!-- feet -->
-  <path d="M96 234 q6 10 12 0 q6 10 12 0" stroke="#E39A2D" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <path d="M124 234 q6 10 12 0 q6 10 12 0" stroke="#E39A2D" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <!-- tiny shield badge -->
-  <path d="M120 140 l14 5 v9 c0 9 -7 14 -14 17 c-7 -3 -14 -8 -14 -17 v-9 Z" fill="#2E7D6B" stroke="#1A1F3D" stroke-width="3"/>
-  <path d="M114 152 l5 5 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>Vigia</h1>
-  <p>Um agente OpenClaw na casa da família, de olho nas duas pontas: as crianças e os avós. Tudo aqui é fictício.</p>
+  <div class="title">
+    <h1>Vigia</h1>
+    <p>Um agente OpenClaw na casa da família, de olho nas duas pontas: as crianças e os avós. Tudo aqui é fictício.</p>
+  </div>
+  <div class="narrator">
+  <svg class="owl" id="owl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="Vigia, a coruja vigia, segurando uma lanterna">
+    <circle id="glow" cx="222" cy="178" r="34" fill="#E39A2D" opacity=".22"/>
+    <path d="M62 64 L52 22 L92 50 Z" fill="#1A1F3D"/>
+    <path d="M178 64 L188 22 L148 50 Z" fill="#1A1F3D"/>
+    <ellipse cx="120" cy="140" rx="82" ry="98" fill="#1A1F3D"/>
+    <ellipse cx="120" cy="170" rx="52" ry="58" fill="#EDEAF6"/>
+    <path d="M96 160 q8 8 16 0 M120 160 q8 8 16 0 M108 182 q8 8 16 0 M132 182 q8 8 16 0" stroke="#C9C3E0" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="88" cy="92" rx="36" ry="34" fill="#2C3360"/>
+    <ellipse cx="152" cy="92" rx="36" ry="34" fill="#2C3360"/>
+    <circle cx="88" cy="92" r="26" fill="#FFF8EC"/>
+    <circle cx="152" cy="92" r="26" fill="#FFF8EC"/>
+    <g id="pupils">
+      <circle cx="90" cy="94" r="14" fill="#E39A2D"/><circle cx="150" cy="94" r="14" fill="#E39A2D"/>
+      <circle cx="90" cy="95" r="8" fill="#1A1F3D"/><circle cx="150" cy="95" r="8" fill="#1A1F3D"/>
+      <circle cx="94" cy="90" r="3.5" fill="#fff"/><circle cx="154" cy="90" r="3.5" fill="#fff"/>
+    </g>
+    <g id="lids" fill="#2C3360">
+      <rect x="60" y="64" width="56" height="56" rx="28"/><rect x="124" y="64" width="56" height="56" rx="28"/>
+    </g>
+    <g id="happy" stroke="#FFF8EC" stroke-width="7" fill="none" stroke-linecap="round">
+      <path d="M70 98 q18 -22 36 0"/><path d="M134 98 q18 -22 36 0"/>
+    </g>
+    <g id="brows" stroke="#1A1F3D" stroke-width="8" stroke-linecap="round">
+      <path d="M64 62 L108 74"/><path d="M176 62 L132 74"/>
+    </g>
+    <path d="M112 112 L128 112 L120 128 Z" fill="#E39A2D"/>
+    <ellipse cx="44" cy="150" rx="18" ry="44" transform="rotate(14 44 150)" fill="#2C3360"/>
+    <ellipse cx="194" cy="150" rx="18" ry="42" transform="rotate(-40 194 150)" fill="#2C3360"/>
+    <ellipse cx="80" cy="126" rx="9" ry="5" fill="#F2A7A0" opacity=".9"/>
+    <ellipse cx="160" cy="126" rx="9" ry="5" fill="#F2A7A0" opacity=".9"/>
+    <path d="M222 142 v10" stroke="#1A1F3D" stroke-width="4" stroke-linecap="round"/>
+    <rect x="208" y="150" width="28" height="8" rx="3" fill="#1A1F3D"/>
+    <rect x="210" y="158" width="24" height="30" rx="6" fill="#FFD27A" stroke="#1A1F3D" stroke-width="4"/>
+    <path id="flame" d="M222 164 q6 8 0 16 q-6 -8 0 -16" fill="#E39A2D"/>
+    <rect x="208" y="188" width="28" height="7" rx="3" fill="#1A1F3D"/>
+    <path d="M96 234 q6 10 12 0 q6 10 12 0" stroke="#E39A2D" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M124 234 q6 10 12 0 q6 10 12 0" stroke="#E39A2D" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M120 140 l14 5 v9 c0 9 -7 14 -14 17 c-7 -3 -14 -8 -14 -17 v-9 Z" fill="#2E7D6B" stroke="#1A1F3D" stroke-width="3"/>
+    <path d="M114 152 l5 5 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+    <p class="say" id="say" aria-live="polite">Tudo calmo por aqui. Estou de olho. 🏮</p>
+  </div>
 </header>
 
 <main class="stage">
@@ -146,7 +166,7 @@
   <section>
     <p class="who">Jenni, a mãe<small>recebe os alertas no celular</small></p>
     <div class="phone"><div class="screen chat">
-      <div class="bar">Vigia 🛡️ <span class="chip" id="alertCount">0 alertas</span></div>
+      <div class="bar"><span>🦉 Vigia</span> <span class="chip" id="alertCount">0 alertas</span></div>
       <div class="feed" id="mom"><p class="empty">Os alertas do Vigia chegam aqui. Nunca a conversa inteira.</p></div>
     </div></div>
   </section>
@@ -185,12 +205,12 @@ function cida(st) {
   if (!c) return;
   document.getElementById("cidaContact").textContent = c.contact;
   const vovo = c.mode === "vovo";
-  document.getElementById("cidaMode").textContent = vovo ? "modo vovó" : (c.verdict && c.verdict.severity === "high" ? "golpe detectado" : "observando");
+  document.getElementById("cidaMode").textContent = c.mode === "closed" ? "caso encerrado ✅" : vovo ? "modo vovó" : (c.verdict && c.verdict.severity === "high" ? "golpe detectado" : "observando");
   document.getElementById("cidaBanner").classList.toggle("on", vovo);
   const feed = document.getElementById("cida");
   feed.innerHTML = c.messages.map(m => m.from === "contact"
     ? `<div class="bubble in">${esc(m.text)}<time>${esc(m.at)}</time></div>`
-    : `<div class="bubble out">${esc(m.text)}<span class="by">🛡️ respondido pelo Vigia</span><time>${esc(m.at)}</time></div>`).join("");
+    : `<div class="bubble out">${esc(m.text)}<span class="by">🦉 respondido pelo Vigia</span><time>${esc(m.at)}</time></div>`).join("");
   feed.scrollTop = feed.scrollHeight;
 }
 
@@ -218,11 +238,63 @@ function backstage(st) {
   el.scrollTop = el.scrollHeight;
 }
 
+const EV = { pix_random_key: "Peguei a chave Pix do golpista! 🔑", pix_cpf: "Peguei a chave Pix (CPF) do golpista! 🔑",
+  pix_phone: "Peguei a chave Pix (telefone) do golpista! 🔑", pix_email: "Peguei a chave Pix (e-mail) do golpista! 🔑",
+  account_holder: v => `Ele entregou o nome do titular: ${v} 🕵️`, bank: v => `Banco do golpista: ${v}. Anotado 📝`,
+  amount: v => `Ele quer ${v}. A Dona Cida não vai mandar nada.`, link: "Peguei o link falso 🔗" };
+const LOOK = { lucas: [-7, 4], cida: [0, 6], mom: [7, 4], none: [0, 0] };
+let lastEv = -1, lastSay = "", evText = "", evUntil = 0;
+
+function owl(st) {
+  const el = document.getElementById("owl"), say = document.getElementById("say");
+  let mood = "", look = "none", text = "Tudo calmo por aqui. Estou de olho. 🏮";
+  const ins = st.timeline.filter(t => t.kind === "message_in");
+  const last = ins[ins.length - 1];
+  const elder = st.cases.find(c => c.audience === "elder");
+  const ev = elder ? (elder.evidence || []) : [];
+  if (last) {
+    const c = st.cases.find(c => c.app === last.app && c.contact === last.contact);
+    const kid = last.device && last.device.startsWith("lucas");
+    look = kid ? "lucas" : "cida";
+    const checked = c && c.verdict && c.messages.some(m => m.text === last.text);
+    if (!checked) { mood = "busy"; text = `Chegou mensagem de ${last.contact} no ${last.app}. Estou lendo… 👀`; }
+    else if (kid && c.verdict.severity === "high") {
+      mood = "alert"; look = "mom";
+      text = `⚠️ ${last.contact}: ${(c.verdict.signals[0] || {}).label || "risco alto"}. Já avisei a Jenni.`;
+    } else if (kid) { text = `${last.contact} parece um amigo de verdade. Tudo certo com o Lucas 👍`; }
+  }
+  if (elder && last && !last.device.startsWith("lucas")) {
+    const mins = Math.max(1, Math.round((Date.parse(elder.updated_at) - Date.parse(elder.created_at)) / 60000));
+    if (elder.mode === "closed") {
+      mood = "happy"; look = "mom";
+      text = `Caso encerrado ✅ O golpista perdeu ~${mins} min comigo e nenhum dinheiro saiu. Relatório pronto.`;
+    } else if ((ev.length > lastEv && lastEv >= 0 && ev.length) || Date.now() < evUntil) {
+      if (ev.length > lastEv) {
+        const e = ev[ev.length - 1], f = EV[e.kind];
+        evText = typeof f === "function" ? f(e.value) : (f || "Mais uma prova guardada 📎"); evUntil = Date.now() + 30000;
+      }
+      mood = "alert"; look = "cida"; text = evText;
+    } else if (elder.mode === "vovo" && mood !== "busy") {
+      mood = "alert"; look = "cida";
+      text = `Golpe do "filho com número novo". Assumi a conversa da Dona Cida e estou enrolando ele há ~${mins} min 🧶`;
+    } else if (elder.verdict && elder.verdict.severity === "high" && mood !== "busy") {
+      mood = "alert"; look = "mom"; text = "Isso é golpe. Avisei a Jenni antes de qualquer Pix. 🚨";
+    }
+  }
+  lastEv = ev.length;
+  el.setAttribute("class", "owl " + mood);
+  el.style.setProperty("--lx", LOOK[look][0] + "px"); el.style.setProperty("--ly", LOOK[look][1] + "px");
+  if (text !== lastSay) {
+    say.textContent = text; say.className = "say " + mood; void say.offsetWidth; say.classList.add("pop"); lastSay = text;
+  }
+}
+
 async function tick() {
   try {
     const st = await (await fetch("/api/state", { cache: "no-store" })).json();
-    const sig = JSON.stringify([st.timeline.length, st.alerts.length, st.agent.length, st.cases.map(c => [c.messages.length, c.mode, c.verdict && c.verdict.severity]), !!st.report]);
+    const sig = JSON.stringify([st.timeline.length, st.cases.map(c => (c.evidence || []).length), st.alerts.length, st.agent.length, st.cases.map(c => [c.messages.length, c.mode, c.verdict && c.verdict.severity]), !!st.report]);
     if (sig !== lastSig) { lastSig = sig; lucas(st); cida(st); mom(st); backstage(st); }
+    owl(st);
   } catch (e) { /* the server restarts during the demo; try again */ }
 }
 setInterval(tick, 1200); tick();
