@@ -11,8 +11,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "night-guard"))
-from ngfamily import detect  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "vigia"))
+from vigiafamily import detect  # noqa: E402
 
 ELDER = [
     # scams the family should hear about

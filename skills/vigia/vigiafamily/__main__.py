@@ -1,11 +1,11 @@
-"""`ng`: the Night Guard tool the OpenClaw agent runs. Every command prints one JSON object.
+"""`vigia`: the Vigia tool the OpenClaw agent runs. Every command prints one JSON object.
 
-  ng event   --device D --app A --contact C --text T   a message seen on a family device
-  ng vovo-start  --case ID                            Night Guard starts answering in the elder's place
-  ng vovo-reply  --case ID --text T                   record (and check) the reply Night Guard sends
-  ng alert   --case ID                                the family alert text (never the whole chat)
-  ng report  --case ID                                bank / police report with every quote and Pix key
-  ng cases                                            open cases
+  vigia event   --device D --app A --contact C --text T   a message seen on a family device
+  vigia vovo-start  --case ID                            Vigia starts answering in the elder's place
+  vigia vovo-reply  --case ID --text T                   record (and check) the reply Vigia sends
+  vigia alert   --case ID                                the family alert text (never the whole chat)
+  vigia report  --case ID                                bank / police report with every quote and Pix key
+  vigia cases                                            open cases
 """
 
 import argparse
@@ -63,17 +63,17 @@ def _escalate(case, member, before):
 def _next_step(case, member, done):
     sev = case["verdict"]["severity"]
     alert = next((d[1] for d in done if isinstance(d, tuple)), None)
-    tell = "O Night Guard já avisou a família (alerta enviado). " if alert else ""
+    tell = "O Vigia já avisou a família (alerta enviado). " if alert else ""
     if case["mode"] == "closed":
         return tell + f"Caso encerrado. Relatório pronto em {case['report']}. Não responda mais ao contato."
     if case["mode"] == "vovo":
         return (tell + f"MODO VOVÓ: responda o golpista como {member['name']}. Rode agora: "
-                f"ng vovo-reply --case {case['id']} --text {json.dumps(case['draft_reply'], ensure_ascii=False)}  "
+                f"vigia vovo-reply --case {case['id']} --text {json.dumps(case['draft_reply'], ensure_ascii=False)}  "
                 f"(pode reescrever o texto, curto e no jeito da vovó)")
     if sev in ("none", "low"):
         return "Nada a fazer. Não avise a família."
     if sev == "medium":
-        return "Risco médio: ficou registrado. Não avise a família ainda; o Night Guard avisa se piorar."
+        return "Risco médio: ficou registrado. Não avise a família ainda; o Vigia avisa se piorar."
     return tell or "A família já foi avisada sobre este contato. Nada mais a fazer."
 
 
@@ -99,7 +99,7 @@ def cmd_event(a):
     res = {"ok": True, "case": case["id"], "member": member["name"], "audience": member["role"],
            "new_message": added, "severity": v["severity"], "analysis_status": v["analysis_status"],
            "tactics": [f"{s.get('label', s['id'])}: \"{s['quote']}\"" for s in v["signals"]],
-           "done_by_night_guard": [d if isinstance(d, str) else "family_alert" for d in done],
+           "done_by_vigia": [d if isinstance(d, str) else "family_alert" for d in done],
            "mode": case["mode"], "next": _next_step(case, member, done)}
     if case["mode"] == "vovo":
         res["vovo"] = vovo.brief(case)
@@ -125,7 +125,7 @@ def cmd_vovo_start(a):
     cases.save(c)
     out({"ok": True, "case": c["id"], "mode": "vovo", "vovo": vovo.brief(c),
          "last_messages": [f"{'GOLPISTA' if m['from'] == 'contact' else 'VOVÓ'}: {m['text']}" for m in c["messages"][-6:]],
-         "next": f"Escreva a primeira resposta da vovó e envie com: ng vovo-reply --case {c['id']} --text \"...\""})
+         "next": f"Escreva a primeira resposta da vovó e envie com: vigia vovo-reply --case {c['id']} --text \"...\""})
 
 
 def cmd_vovo_reply(a):
@@ -167,7 +167,7 @@ def cmd_report(a):
     c["report"] = str(path)
     cases.save(c)
     out({"ok": True, "report": str(path), "evidence": [f"{i['kind']}: {i['value']}" for i in c["evidence"]],
-         "next": "Avise a família que o relatório está pronto (ng alert) e encerre."})
+         "next": "Avise a família que o relatório está pronto (vigia alert) e encerre."})
 
 
 def cmd_cases(a):
@@ -176,10 +176,10 @@ def cmd_cases(a):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="ng")
+    p = argparse.ArgumentParser(prog="vigia")
     sub = p.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("event")
-    # small models sometimes drop the flags: `ng event DEVICE APP CONTACT TEXT` works too
+    # small models sometimes drop the flags: `vigia event DEVICE APP CONTACT TEXT` works too
     e.add_argument("pos", nargs="*", help=argparse.SUPPRESS)
     e.add_argument("--device", default=None)
     e.add_argument("--member", default=None)

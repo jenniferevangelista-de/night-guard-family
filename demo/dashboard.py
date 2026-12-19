@@ -14,7 +14,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-DATA = Path(os.environ.get("NG_DATA", Path.home() / ".openclaw" / "workspace" / "night-guard"))
+DATA = Path(os.environ.get("VIGIA_DATA", Path.home() / ".openclaw" / "workspace" / "vigia"))
 AGENT_DB = Path(os.environ.get("OPENCLAW_AGENT_DB", Path.home() / ".openclaw" / "agents" / "main" / "agent" / "openclaw-agent.sqlite"))
 HERE = Path(__file__).parent
 
@@ -91,5 +91,5 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-    print(f"Night Guard family view: http://127.0.0.1:{port}")
+    print(f"Vigia family view: http://127.0.0.1:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

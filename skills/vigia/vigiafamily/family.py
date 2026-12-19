@@ -1,7 +1,7 @@
-"""Who Night Guard protects, set up once by the parents (night-guard/family.json in the workspace).
+"""Who Vigia protects, set up once by the parents (vigia/family.json in the workspace).
 
 A notification only names a device and an app, so this file says whose device it is, which end of the
-family that person is (child or elder), and whether Night Guard may answer a scammer in their place.
+family that person is (child or elder), and whether Vigia may answer a scammer in their place.
 """
 
 import json

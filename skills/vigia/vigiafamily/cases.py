@@ -1,7 +1,7 @@
 """Cases: one file per contact, so the agent remembers a scammer or a stranger across days.
 
-Stored under NG_DATA (default: the OpenClaw workspace's night-guard/ folder), on the family's machine.
-A case keeps the contact's messages, the replies sent while Night Guard was talking for the person,
+Stored under VIGIA_DATA (default: the OpenClaw workspace's vigia/ folder), on the family's machine.
+A case keeps the contact's messages, the replies sent while Vigia was talking for the person,
 the latest verdict and the evidence. Nothing here leaves the machine.
 """
 
@@ -11,7 +11,7 @@ import re
 import time
 from pathlib import Path
 
-DATA = Path(os.environ.get("NG_DATA", Path.home() / ".openclaw" / "workspace" / "night-guard"))
+DATA = Path(os.environ.get("VIGIA_DATA", Path.home() / ".openclaw" / "workspace" / "vigia"))
 
 
 def _dir(name):
@@ -51,7 +51,7 @@ def add_message(case, text, sender="contact", via=None):
     text = (text or "").strip()
     if not text:
         return False
-    frm = "me" if sender in ("me", "vovo", "night-guard") else "contact"
+    frm = "me" if sender in ("me", "vovo", "vigia") else "contact"
     last = case["messages"][-1] if case["messages"] else None
     if last and last["text"] == text and last["from"] == frm:
         return False  # the same notification forwarded twice

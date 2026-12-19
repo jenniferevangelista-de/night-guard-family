@@ -1,20 +1,20 @@
 /**
- * Night Guard Gate: the agent's guardrails, enforced by OpenClaw instead of hoped for in a prompt.
+ * Vigia Gate: the agent's guardrails, enforced by OpenClaw instead of hoped for in a prompt.
  *
- * 1. before_tool_call: `exec` may run only the Night Guard tool (`ng event`, `ng vovo-reply`, ...),
+ * 1. before_tool_call: `exec` may run only the Vigia tool (`vigia event`, `vigia vovo-reply`, ...),
  *    with no shell tricks. A message from a stranger can't talk the agent into running anything else.
  * 2. after_tool_call: remembers, per run, whether the event was checked and whether vovó mode is on.
  * 3. before_agent_finalize: a family event can't end unchecked. If the model answers without running
- *    `ng event`, OpenClaw sends it back for one more pass with the exact command to run.
- * 4. agent_end: in vovó mode the scammer is never left without an answer. If the model ran `ng event`
- *    but not `ng vovo-reply`, the gate sends the tool's own draft (which passed the same safety checks).
+ *    `vigia event`, OpenClaw sends it back for one more pass with the exact command to run.
+ * 4. agent_end: in vovó mode the scammer is never left without an answer. If the model ran `vigia event`
+ *    but not `vigia vovo-reply`, the gate sends the tool's own draft (which passed the same safety checks).
  * A small local model may forget; the gate doesn't.
  */
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { execFile } from "node:child_process";
 import { checkCommand } from "./gate.ts";
 
-const EVENT = /Night Guard event\. device: (.+?), app: (.+?), contact: (.+?), source: (.+?)\. text: ([\s\S]*)$/;
+const EVENT = /Vigia event\. device: (.+?), app: (.+?), contact: (.+?), source: (.+?)\. text: ([\s\S]*)$/;
 type Run = { checked: boolean; vovo: boolean; replied: boolean; caseId?: string; draft?: string };
 const runs = new Map<string, Run>();
 
@@ -29,7 +29,7 @@ function run(id: string | undefined): Run {
   return r;
 }
 
-/** The JSON that `ng` printed, out of an exec tool result (whatever shape the runtime wraps it in). */
+/** The JSON that `vigia` printed, out of an exec tool result (whatever shape the runtime wraps it in). */
 function ngJson(v: unknown): Record<string, any> | null {
   const parts: string[] = [];
   const walk = (x: unknown) => {
@@ -67,9 +67,9 @@ function eventFrom(messages: unknown[] | undefined) {
 const q = (s: string) => JSON.stringify(s); // double-quoted, with " and \ escaped
 
 export default definePluginEntry({
-  id: "night-guard-gate",
-  name: "Night Guard Gate",
-  description: "exec runs only the Night Guard tool, and every family event is checked before the agent may finish.",
+  id: "vigia-gate",
+  name: "Vigia Gate",
+  description: "exec runs only the Vigia tool, and every family event is checked before the agent may finish.",
   register(api) {
     api.on("before_tool_call", (event) => {
       if (event.toolName !== "exec") return;
@@ -99,11 +99,11 @@ export default definePluginEntry({
       if (!r.checked) {
         return {
           action: "revise",
-          reason: "Night Guard: este evento ainda não foi checado.",
+          reason: "Vigia: este evento ainda não foi checado.",
           retry: {
-            instruction: `Rode agora, com exec, exatamente: ng event --device ${ev.device} --app ${q(ev.app)} ` +
+            instruction: `Rode agora, com exec, exatamente: vigia event --device ${ev.device} --app ${q(ev.app)} ` +
               `--contact ${q(ev.contact)} --text ${q(ev.text)} --source ${ev.source}`,
-            idempotencyKey: "night-guard-event",
+            idempotencyKey: "vigia-event",
             maxAttempts: 2,
           },
         };
@@ -117,8 +117,8 @@ export default definePluginEntry({
       if (!r?.vovo || r.replied || !r.caseId || !r.draft) return;
       r.replied = true;
       // argv, not a shell string: the draft can't become a command
-      execFile("ng", ["vovo-reply", "--case", r.caseId, "--text", r.draft], { timeout: 30_000 }, (err) => {
-        api.logger?.info?.(`night-guard-gate: vovó reply sent from the tool's draft (case ${r.caseId})${err ? " failed: " + err.message : ""}`);
+      execFile("vigia", ["vovo-reply", "--case", r.caseId, "--text", r.draft], { timeout: 30_000 }, (err) => {
+        api.logger?.info?.(`vigia-gate: vovó reply sent from the tool's draft (case ${r.caseId})${err ? " failed: " + err.message : ""}`);
       });
     });
   },

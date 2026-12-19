@@ -1,7 +1,7 @@
 {
-  "name": "night-guard-gate",
+  "name": "vigia-gate",
   "version": "0.1.0",
-  "description": "Night Guard's guardrails as an OpenClaw plugin: exec runs only the ng tool, and no family event ends unchecked.",
+  "description": "Vigia's guardrails as an OpenClaw plugin: exec runs only the vigia tool, and no family event ends unchecked.",
   "type": "module",
   "license": "MIT",
   "openclaw": { "extensions": ["./index.ts"] }

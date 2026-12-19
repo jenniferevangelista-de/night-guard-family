@@ -23,16 +23,16 @@ def family_alert(case):
     """What the family receives. Never the whole chat: the flagged phrases, the app and the contact."""
     v = case.get("verdict") or {}
     who, app, contact = case.get("member", "?"), case.get("app", "?"), case.get("contact", "?")
-    lines = [f"🛡️ Night Guard: risco {SEV_PT.get(v.get('severity'), '?')} com {who}",
+    lines = [f"🛡️ Vigia: risco {SEV_PT.get(v.get('severity'), '?')} com {who}",
              f"App: {app} · Contato: {contact}"]
     lines += [f"• {t}" for t in _labels(case)[:4]]
     if v.get("analysis_status") not in (None, "ok"):
         lines.append("⚠️ A IA de casa não respondeu: só as regras fixas checaram esta conversa.")
     if case.get("audience") == "elder" and case.get("mode") == "closed":
         ev = {i["kind"]: i["value"] for i in case.get("evidence", [])}
-        lines = [f"✅ Night Guard: caso encerrado com {who} ({case.get('closed_reason', 'fim da conversa')})",
+        lines = [f"✅ Vigia: caso encerrado com {who} ({case.get('closed_reason', 'fim da conversa')})",
                  f"App: {app} · Contato: {contact}",
-                 f"O golpista perdeu ~{_minutes(case)} min com o Night Guard. Nenhum dinheiro saiu."]
+                 f"O golpista perdeu ~{_minutes(case)} min com o Vigia. Nenhum dinheiro saiu."]
         for kind, label in (("pix_random_key", "Chave Pix"), ("account_holder", "Titular"), ("bank", "Banco"),
                             ("amount", "Valor pedido")):
             if kind in ev:
@@ -41,7 +41,7 @@ def family_alert(case):
         return "\n".join(lines)
     if case.get("audience") == "elder":
         if case.get("mode") == "vovo":
-            lines.append(f"{who} não precisa responder: o Night Guard assumiu a conversa e está juntando provas.")
+            lines.append(f"{who} não precisa responder: o Vigia assumiu a conversa e está juntando provas.")
         else:
             lines.append(f"Ligue para {who} no número de sempre antes de qualquer Pix.")
     else:
@@ -62,14 +62,14 @@ def write_report(case):
     ev = case.get("evidence", [])
     v = case.get("verdict") or {}
     contact_msgs = [m for m in case["messages"] if m["from"] == "contact"]
-    lines = [f"# Relatório Night Guard: tentativa de golpe contra {case.get('member', '?')}",
+    lines = [f"# Relatório Vigia: tentativa de golpe contra {case.get('member', '?')}",
              "",
              f"- Gerado em: {time.strftime('%d/%m/%Y %H:%M')}",
              f"- App: {case.get('app')} · Contato: **{case.get('contact')}**",
              f"- Risco: **{SEV_PT.get(v.get('severity'), '?')}**",
-             f"- Mensagens do contato: {len(contact_msgs)} · Respostas do Night Guard no lugar de {case.get('member')}: "
+             f"- Mensagens do contato: {len(contact_msgs)} · Respostas do Vigia no lugar de {case.get('member')}: "
              f"{sum(1 for m in case['messages'] if m.get('by') == 'vovo')}",
-             f"- Tempo que o golpista gastou com o Night Guard: ~{_minutes(case)} min",
+             f"- Tempo que o golpista gastou com o Vigia: ~{_minutes(case)} min",
              "- Dinheiro enviado: **nenhum**", "",
              "## Táticas usadas (com as palavras exatas)", ""]
     lines += [f"- {t}" for t in _labels(case)] or ["- (nenhuma)"]

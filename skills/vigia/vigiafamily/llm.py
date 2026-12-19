@@ -1,6 +1,6 @@
 """One small helper: ask a local OpenAI-compatible model (llama.cpp, Ollama, LM Studio) for JSON.
 
-Night Guard keeps chats on the family's own machine, so the default endpoint is a local llama-server.
+Vigia keeps chats on the family's own machine, so the default endpoint is a local llama-server.
 Standard library only, so the OpenClaw skill runs with a plain `python3`.
 """
 
@@ -9,9 +9,9 @@ import os
 import urllib.error
 import urllib.request
 
-BASE_URL = os.environ.get("NG_LLM_URL", "http://127.0.0.1:8080/v1").rstrip("/")
-MODEL = os.environ.get("NG_LLM_MODEL", "ng-brain")
-TIMEOUT = float(os.environ.get("NG_LLM_TIMEOUT", "180"))
+BASE_URL = os.environ.get("VIGIA_LLM_URL", "http://127.0.0.1:8080/v1").rstrip("/")
+MODEL = os.environ.get("VIGIA_LLM_MODEL", "vigia-brain")
+TIMEOUT = float(os.environ.get("VIGIA_LLM_TIMEOUT", "180"))
 
 
 class Unavailable(Exception):

@@ -1,5 +1,5 @@
 /** The exec allowlist, kept free of OpenClaw imports so it can be tested on its own. */
-const NG = /^\s*(?:\/usr\/local\/bin\/)?ng\s+(event|vovo-reply|vovo-start|alert|report|cases)\b/;
+const VIGIA = /^\s*(?:\/usr\/local\/bin\/)?vigia\s+(event|vovo-reply|vovo-start|alert|report|cases)\b/;
 // command substitution works even inside double quotes; the rest only matters outside quotes
 const ALWAYS_BAD = /`|\$\(/;
 const BAD_OUTSIDE_QUOTES = /[;&|<>\n]/;
@@ -18,9 +18,9 @@ function outsideQuotes(cmd: string): string {
 }
 
 export function checkCommand(cmd: unknown): string | null {
-  if (typeof cmd !== "string" || !NG.test(cmd)) return "Night Guard só pode rodar o comando ng (ng event, ng vovo-reply...).";
-  if (ALWAYS_BAD.test(cmd)) return "Tire crases e $( do texto e rode o comando ng de novo.";
-  if (BAD_OUTSIDE_QUOTES.test(outsideQuotes(cmd))) return "Um comando ng por vez, sem ; | & > <. Ponha o texto entre aspas.";
+  if (typeof cmd !== "string" || !VIGIA.test(cmd)) return "Vigia só pode rodar o comando vigia (vigia event, vigia vovo-reply...).";
+  if (ALWAYS_BAD.test(cmd)) return "Tire crases e $( do texto e rode o comando vigia de novo.";
+  if (BAD_OUTSIDE_QUOTES.test(outsideQuotes(cmd))) return "Um comando vigia por vez, sem ; | & > <. Ponha o texto entre aspas.";
   return null;
 }
 

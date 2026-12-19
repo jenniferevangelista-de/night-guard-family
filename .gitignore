@@ -9,6 +9,6 @@ __pycache__/
 *.pyc
 .venv/
 # runtime data (cases, reports, tokens) never goes to git
-night-guard-data/
+vigia-data/
 *.token
 hooktoken

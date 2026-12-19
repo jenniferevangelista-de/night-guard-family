@@ -39,7 +39,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: fake gateway (runs the real Night Guard tool, rules only)
+      - name: fake gateway (runs the real Vigia tool, rules only)
         run: nohup python bridge-android/ci/fake_gateway.py > gateway.log 2>&1 &
       - name: emulator
         uses: reactivecircus/android-emulator-runner@v2

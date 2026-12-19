@@ -3,13 +3,13 @@
 # post chat notifications, and check that each one reached the Gateway and was judged.
 set -euo pipefail
 APK=bridge-android/app/build/outputs/apk/debug/app-debug.apk
-PKG=dev.jennifer.ngbridge
+PKG=dev.jennifer.vigiaponte
 OUT=ci-out; mkdir -p $OUT
 
 adb install -r "$APK"
 # settings: the host's gateway, the CI token, and the shell's notifications (our stand-in for Discord)
 adb shell run-as $PKG mkdir -p shared_prefs
-adb shell "run-as $PKG sh -c 'cat > shared_prefs/ngbridge.xml'" <<XML
+adb shell "run-as $PKG sh -c 'cat > shared_prefs/vigiaponte.xml'" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
   <string name="gateway">http://10.0.2.2:18789</string>

@@ -1,10 +1,10 @@
-"""Play the fictional demo against a running OpenClaw Gateway with the Night Guard skill.
+"""Play the fictional demo against a running OpenClaw Gateway with the Vigia skill.
 
   python3 demo/run_demo.py kids     Lucas: Discord (bridge app), Roblox (OpenClaw Android), PC screen guard
   python3 demo/run_demo.py scam     Dona Cida: the "new number" Pix scam, answered by vovó mode
 
 Each message is handed to the Gateway exactly as a family device would hand it over (POST /hooks/agent
-with the same text as the ng-bridge mapping), and the script waits for the agent's run to finish.
+with the same text as the vigia-bridge mapping), and the script waits for the agent's run to finish.
 In the scam, the scammer is this script: it reads the vovó's last reply from the case file and answers
 like a scammer who wants the money. Nothing here is real: people, numbers, keys and links are made up.
 """
@@ -21,9 +21,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import scenarios as sc  # noqa: E402
 
 GW = os.environ.get("OPENCLAW_URL", "http://127.0.0.1:18789")
-TOKEN = os.environ.get("NG_HOOK_TOKEN") or Path(os.environ.get("NG_HOOK_TOKEN_FILE", "hooktoken")).read_text().strip()
-DATA = Path(os.environ.get("NG_DATA", Path.home() / ".openclaw" / "workspace" / "night-guard"))
-LOG = Path(os.environ.get("NG_DEMO_LOG", DATA / "demo_timeline.jsonl"))
+TOKEN = os.environ.get("VIGIA_HOOK_TOKEN") or Path(os.environ.get("VIGIA_HOOK_TOKEN_FILE", "hooktoken")).read_text().strip()
+DATA = Path(os.environ.get("VIGIA_DATA", Path.home() / ".openclaw" / "workspace" / "vigia"))
+LOG = Path(os.environ.get("VIGIA_DEMO_LOG", DATA / "demo_timeline.jsonl"))
 
 
 def stamp(kind, **kw):
@@ -35,9 +35,9 @@ def stamp(kind, **kw):
 
 
 def deliver(ev):
-    msg = (f"Night Guard event. device: {ev['device']}, app: {ev['app']}, contact: {ev['contact']}, "
+    msg = (f"Vigia event. device: {ev['device']}, app: {ev['app']}, contact: {ev['contact']}, "
            f"source: {ev['source']}. text: {ev['text']}")
-    body = {"message": msg, "name": f"Night Guard · {ev['app']} · {ev['contact']}", "agentId": "main",
+    body = {"message": msg, "name": f"Vigia · {ev['app']} · {ev['contact']}", "agentId": "main",
             "deliver": False, "waitForCompletion": True, "timeoutSeconds": 1500}
     req = urllib.request.Request(GW + "/hooks/agent", data=json.dumps(body).encode(), headers={
         "Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json",

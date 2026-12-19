@@ -1,4 +1,4 @@
-package dev.jennifer.ngbridge
+package dev.jennifer.vigiaponte
 
 import android.app.Activity
 import android.content.ComponentName
@@ -48,8 +48,8 @@ class MainActivity : Activity() {
             }.also { col.addView(it) }
         }
 
-        text("🛡️ Night Guard Ponte", 26f, true)
-        text("Lê as notificações dos apps escolhidos neste celular e entrega cada mensagem ao Night Guard " +
+        text("🛡️ Vigia Ponte", 26f, true)
+        text("Lê as notificações dos apps escolhidos neste celular e entrega cada mensagem ao Vigia " +
              "da família (OpenClaw). Nada fica guardado aqui e nada vai para outro lugar.", 15f)
         val access = text(if (listenerOn()) "✅ Acesso às notificações: ligado" else "⚠️ Acesso às notificações: desligado", 15f, true)
         access.gravity = Gravity.START
@@ -77,7 +77,7 @@ class MainActivity : Activity() {
                 val c = current(); Config.save(this@MainActivity, c)
                 status.text = "Enviando…"
                 thread {
-                    val code = BridgeService.send(this@MainActivity, c, Event(c.device, "Teste", "Night Guard Ponte", "teste de conexão, pode ignorar"))
+                    val code = BridgeService.send(this@MainActivity, c, Event(c.device, "Teste", "Vigia Ponte", "teste de conexão, pode ignorar"))
                     runOnUiThread { status.text = if (code in 200..299) "✅ Gateway respondeu ($code)" else "❌ Sem resposta ($code)" }
                 }
             }

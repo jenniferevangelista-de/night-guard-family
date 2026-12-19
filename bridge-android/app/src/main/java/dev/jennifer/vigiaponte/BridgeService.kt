@@ -1,4 +1,4 @@
-package dev.jennifer.ngbridge
+package dev.jennifer.vigiaponte
 
 import android.app.Notification
 import android.content.Context
@@ -11,7 +11,7 @@ import java.util.concurrent.Executors
 
 /**
  * Reads the notifications of the chosen apps and hands each message to the family's OpenClaw Gateway
- * (POST /hooks/ng-bridge). Nothing is stored on the phone and nothing goes anywhere else.
+ * (POST /hooks/vigia-bridge). Nothing is stored on the phone and nothing goes anywhere else.
  */
 class BridgeService : NotificationListenerService() {
     private val io = Executors.newSingleThreadExecutor()
@@ -39,7 +39,7 @@ class BridgeService : NotificationListenerService() {
     companion object {
         fun send(ctx: Context, cfg: Config, ev: Event): Int {
             return try {
-                val c = URL(cfg.gateway.trimEnd('/') + "/hooks/ng-bridge").openConnection() as HttpURLConnection
+                val c = URL(cfg.gateway.trimEnd('/') + "/hooks/vigia-bridge").openConnection() as HttpURLConnection
                 c.requestMethod = "POST"
                 c.connectTimeout = 8000; c.readTimeout = 20000
                 c.setRequestProperty("Authorization", "Bearer ${cfg.token}")

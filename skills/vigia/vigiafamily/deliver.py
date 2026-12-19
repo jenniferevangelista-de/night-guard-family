@@ -1,6 +1,6 @@
 """Hands a message to OpenClaw's own channels, so it really reaches WhatsApp, Telegram, Signal or SMS.
 
-NG_DELIVER=openclaw  sends with `openclaw message send` (the channel must be paired in OpenClaw).
+VIGIA_DELIVER=openclaw  sends with `openclaw message send` (the channel must be paired in OpenClaw).
 anything else        keeps it in the local outbox only (tests and the demo, where the chats are fictional).
 """
 import os
@@ -22,13 +22,13 @@ def e164(number):
 
 def send(channel, target, text):
     """Returns {"via": ..., "ok": bool, "error"?: str}. Never raises: a failed send is reported, not hidden."""
-    if os.environ.get("NG_DELIVER") != "openclaw":
+    if os.environ.get("VIGIA_DELIVER") != "openclaw":
         return {"via": "outbox", "ok": True}
     if not channel or not target:
         return {"via": "openclaw", "ok": False, "error": "no channel or target for this chat"}
     if channel in ("whatsapp", "signal", "sms"):
         target = e164(target)
-    cmd = [os.environ.get("NG_OPENCLAW", "openclaw"), "message", "send", "--channel", channel,
+    cmd = [os.environ.get("VIGIA_OPENCLAW", "openclaw"), "message", "send", "--channel", channel,
            "--target", target, "-m", text, "--json"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)

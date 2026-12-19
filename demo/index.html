@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Guard · a família inteira</title>
+<title>Vigia · a família inteira</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@
 <body>
 <header>
   <h1><svg class="vigia" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-labelledby="t">
-  <title id="t">Vigia, the Night Guard owl, holding a lantern</title>
+  <title id="t">Vigia, the night-watch owl, holding a lantern</title>
   <!-- lantern glow -->
   <circle cx="222" cy="178" r="34" fill="#E39A2D" opacity=".22"/>
   <!-- ear tufts -->
@@ -121,7 +121,7 @@
   <!-- tiny shield badge -->
   <path d="M120 140 l14 5 v9 c0 9 -7 14 -14 17 c-7 -3 -14 -8 -14 -17 v-9 Z" fill="#2E7D6B" stroke="#1A1F3D" stroke-width="3"/>
   <path d="M114 152 l5 5 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>Night Guard</h1>
+</svg>Vigia</h1>
   <p>Um agente OpenClaw na casa da família, de olho nas duas pontas: as crianças e os avós. Tudo aqui é fictício.</p>
 </header>
 
@@ -138,7 +138,7 @@
     <p class="who">Dona Cida, 78 anos<small>WhatsApp dela</small></p>
     <div class="phone"><div class="screen chat">
       <div class="bar"><span id="cidaContact">WhatsApp</span> <span class="chip" id="cidaMode">observando</span></div>
-      <div class="banner" id="cidaBanner">Modo vovó: a Dona Cida não precisa responder. O Night Guard está conversando no lugar dela.</div>
+      <div class="banner" id="cidaBanner">Modo vovó: a Dona Cida não precisa responder. O Vigia está conversando no lugar dela.</div>
       <div class="feed" id="cida"><p class="empty">A conversa do golpista aparece aqui.</p></div>
     </div></div>
   </section>
@@ -146,8 +146,8 @@
   <section>
     <p class="who">Jenni, a mãe<small>recebe os alertas no celular</small></p>
     <div class="phone"><div class="screen chat">
-      <div class="bar">Night Guard 🛡️ <span class="chip" id="alertCount">0 alertas</span></div>
-      <div class="feed" id="mom"><p class="empty">Os alertas do Night Guard chegam aqui. Nunca a conversa inteira.</p></div>
+      <div class="bar">Vigia 🛡️ <span class="chip" id="alertCount">0 alertas</span></div>
+      <div class="feed" id="mom"><p class="empty">Os alertas do Vigia chegam aqui. Nunca a conversa inteira.</p></div>
     </div></div>
   </section>
 </main>
@@ -159,7 +159,7 @@
 
 <script>
 const COLORS = { Discord: "#5865F2", Roblox: "#1A1F3D", WhatsApp: "#2E7D6B", Telegram: "#2AABEE", Instagram: "#C13584", Signal: "#3A76F0" };
-const SRC = { "bridge-android": "via Ponte Night Guard", "android-notifications": "via app OpenClaw (Android)", "pc-screen": "via vigia de tela do PC", "whatsapp": "via canal WhatsApp" };
+const SRC = { "bridge-android": "via Ponte Vigia", "android-notifications": "via app OpenClaw (Android)", "pc-screen": "via vigia de tela do PC", "whatsapp": "via canal WhatsApp" };
 const SEV = { high: "Risco alto", medium: "Risco médio", low: "Tudo certo", none: "Tudo certo", unknown: "Não deu para checar" };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let seenAlerts = 0, lastSig = "";
@@ -190,7 +190,7 @@ function cida(st) {
   const feed = document.getElementById("cida");
   feed.innerHTML = c.messages.map(m => m.from === "contact"
     ? `<div class="bubble in">${esc(m.text)}<time>${esc(m.at)}</time></div>`
-    : `<div class="bubble out">${esc(m.text)}<span class="by">🛡️ respondido pelo Night Guard</span><time>${esc(m.at)}</time></div>`).join("");
+    : `<div class="bubble out">${esc(m.text)}<span class="by">🛡️ respondido pelo Vigia</span><time>${esc(m.at)}</time></div>`).join("");
   feed.scrollTop = feed.scrollHeight;
 }
 
@@ -202,7 +202,7 @@ function mom(st) {
   if (st.report) {
     const md = st.report.markdown;
     const keys = [...md.matchAll(/\| (Chave Pix[^|]*|Nome do titular[^|]*|Banco citado|Valor pedido) \| `([^`]+)`/g)];
-    const mins = (md.match(/gastou com o Night Guard: ~(\d+) min/) || [])[1];
+    const mins = (md.match(/gastou com o Vigia: ~(\d+) min/) || [])[1];
     html += `<div class="report"><h3>📄 Relatório pronto para o banco e a polícia</h3>
       ${keys.map(k => `<div>${esc(k[1].trim())}: <code>${esc(k[2])}</code></div>`).join("")}
       <div style="margin-top:6px">Dinheiro enviado: <b>nenhum</b>${mins ? ` · golpista ocupado por ~${mins} min` : ""}</div></div>`;

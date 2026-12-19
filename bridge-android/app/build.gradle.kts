@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "dev.jennifer.ngbridge"
+    namespace = "dev.jennifer.vigiaponte"
     compileSdk = 36
     defaultConfig {
-        applicationId = "dev.jennifer.ngbridge"
+        applicationId = "dev.jennifer.vigiaponte"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -1,4 +1,4 @@
-"""Risk signals Night Guard looks for, and the fixed texts shown to the child and to the family.
+"""Risk signals Vigia looks for, and the fixed texts shown to the child and to the family.
 
 All texts are fixed (not generated) so the tone stays clear and nothing wrong is improvised.
 

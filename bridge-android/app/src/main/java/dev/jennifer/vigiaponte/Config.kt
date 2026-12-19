@@ -1,10 +1,10 @@
-package dev.jennifer.ngbridge
+package dev.jennifer.vigiaponte
 
 import android.content.Context
 
 data class Config(val gateway: String, val token: String, val device: String, val apps: Set<String>, val enabled: Boolean) {
     companion object {
-        private const val P = "ngbridge"
+        private const val P = "vigiaponte"
 
         fun load(ctx: Context): Config {
             val p = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)

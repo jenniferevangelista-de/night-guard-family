@@ -1,4 +1,4 @@
-"""Vovó mode: when a scammer targets an older person, Night Guard answers in their place.
+"""Vovó mode: when a scammer targets an older person, Vigia answers in their place.
 
 This module says what is still missing and when to stop, so the conversation has a goal (where the
 money would go) and an end, and it drafts the grandmother's next line. The agent sends the draft as is or

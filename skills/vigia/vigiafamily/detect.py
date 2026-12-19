@@ -1,4 +1,4 @@
-"""Night Guard's two detectors, one per end of the family.
+"""Vigia's two detectors, one per end of the family.
 
 child: the 50 grooming tactics of Night Guard v2 (kids_signals.py, unchanged). A local model reads the chat
        and must quote each tactic; quotes are checked against the chat, so a paraphrase or an invented
@@ -32,7 +32,7 @@ KID_SCHEMA = {
 
 
 def _kid_system():
-    lines = ["You are Night Guard, a child-safety classifier that runs on the family's own computer.",
+    lines = ["You are Vigia, a child-safety classifier that runs on the family's own computer.",
              "You read a chat between a child (marked CHILD) and an online contact (marked CONTACT).",
              "Find ONLY risk signals sent by the CONTACT. Never flag the child's own messages.", "",
              "Signal ids, by group:"]

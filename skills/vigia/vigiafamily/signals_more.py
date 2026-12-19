@@ -400,7 +400,7 @@ MORE_SIGNALS = {
 MORE_HIGH_ALONE = {k for k, v in MORE_SIGNALS.items() if v["weight"] >= 3}
 
 # Extra rules the model reads. The first four were written for the new tactics. The rest come
-# from the false alarms of the v1 detector on the DEV split of NG-Bench (never the test split).
+# from the false alarms of the v1 detector on the DEV split of VIGIA-Bench (never the test split).
 MORE_RULES = """- Friendly trash talk in a match ("you're so bad lol", "noob", "gg ez") is NOT bullying unless it is cruel and personal.
 - A trade made at the same time in the game's own trade window is NOT trade_scam.
 - Inviting a friend to the game's voice chat to play together is NOT private_call.

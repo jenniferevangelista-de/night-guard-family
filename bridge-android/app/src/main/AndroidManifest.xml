@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="Night Guard Ponte"
+        android:label="Vigia Ponte"
         android:usesCleartextTraffic="true"
         android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true">
@@ -14,7 +14,7 @@
         <service
             android:name=".BridgeService"
             android:exported="true"
-            android:label="Night Guard Ponte"
+            android:label="Vigia Ponte"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

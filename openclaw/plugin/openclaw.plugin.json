@@ -1,7 +1,7 @@
 {
-  "id": "night-guard-gate",
-  "name": "Night Guard Gate",
-  "description": "exec runs only the Night Guard tool, and every family event is checked before the agent may finish.",
+  "id": "vigia-gate",
+  "name": "Vigia Gate",
+  "description": "exec runs only the Vigia tool, and every family event is checked before the agent may finish.",
   "activation": {
     "onStartup": true
   },
