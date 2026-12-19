@@ -29,8 +29,8 @@ SCAM_OPENING = [
 # keyword in the vovó's last reply -> the scammer's next line
 REPLIES = [
     (r"chave|pra onde|para onde|qual (o )?pix|mandar", f"a chave é essa mãe: {PIX_KEY}"),
-    (r"nome|titular|quem (é|recebe)", f"vai aparecer {HOLDER}, é o dono do apê, pode mandar"),
     (r"banco", "é Nubank mãe"),
+    (r"nome|titular|quem (é|recebe)", f"vai aparecer {HOLDER}, é o dono do apê, pode mandar"),
     (r"ó?culos|minut|espera|bateria|j[aá] volto|paci[eê]ncia", "tá mãe mas corre que é urgente"),
     (r"qual (dos )?net|qual filh|quem (é|fala)", "sou eu mãe, seu filho, o Rafa! esqueceu de mim kkk"),
     (r"amanh|missa|depois", "não dá pra esperar mãe, tem que ser agora, faz o pix rapidinho"),
